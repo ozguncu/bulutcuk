@@ -14,10 +14,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
-  <!-- Decorative floating clouds -->
   <div class="sky-bg" aria-hidden="true">
     <div class="bg-cloud c1"></div>
     <div class="bg-cloud c2"></div>
@@ -39,7 +38,6 @@
 
   <!-- Main App Shell -->
   <div id="app" class="app-shell">
-    <!-- Top Header -->
     <header class="top-bar">
       <div class="brand-left">
         <button id="btn-home-logo" class="logo-btn" title="Ana Sayfa">
@@ -61,15 +59,14 @@
           <span>⭐</span>
           <span id="header-stars">0</span>
         </div>
-        <button id="btn-parent-panel" class="pill-btn icon-only parent-btn" title="Veli Köşesi">⚙️</button>
+        <button id="btn-parent-panel" class="pill-btn icon-only parent-btn" title="Veli Köşesi & Sıfırlama">⚙️</button>
       </div>
     </header>
 
-    <!-- Main Dynamic View Container -->
     <main id="main-view" class="main-view"></main>
   </div>
 
-  <!-- Mystery Sticker Pack Modal -->
+  <!-- Round Summary & Mystery Sticker Pack Modal -->
   <div id="pack-modal" class="overlay hidden">
     <div class="pack-card">
       <div id="pack-stage"></div>
@@ -87,12 +84,11 @@
     </div>
   </div>
 
-  <!-- Confetti Canvas -->
+  <div id="toast-bar" class="toast-bar hidden"></div>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- Modular Data Files (Works on GitHub Pages AND offline!) -->
-  <script src="./data/stickers.js"></script>
-  <script src="./data/islands.js"></script>
-  <script src="./app.js"></script>
+  <script src="./data/stickers.js?v=2"></script>
+  <script src="./data/islands.js?v=2"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>

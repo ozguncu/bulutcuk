@@ -6,18 +6,24 @@
   const STICKERS = window.BULUT_STICKERS || [];
 
   // -------------------------------------------------------
-  // 1. State Management
+  // 1. State Management (localStorage - persists on iPad/PC)
   // -------------------------------------------------------
   function defaultState() {
     return {
       childName: '',
       stars: 0,
+      packCharge: 0,       // Fills toward packCost to earn 1 Mystery Sticker Pack
+      packCost: 25,        // Configurable in Parent Panel: 15 (Kolay), 25 (Dengeli), 40 (Zorlu)
       unlockedStickers: STICKERS.length ? [STICKERS[0].id] : [],
       completedRounds: {}, // { island_1: { cards: 0, quiz: 0, grammar: 0, phonics: 0 } }
-      masteredWords: {},   // { "mother": 2 }
+      masteredWords: {},   // Flashcard learned { "mother": 1 }
+      quizMastered: {},    // Quiz mastered { "island_1::mother": true }
+      solvedSentences: {}, // Grammar solved { "island_1::I am seven years old.": true }
+      solvedPhonics: {},   // Phonics solved { "island_1::0": true }
       weakWords: {},       // { "sharpener": { en, tr, emoji, misses } }
       soundOn: true,
-      slowSpeech: true
+      slowSpeech: true,
+      flashcardOpenMode: true // Default: clear open learning mode; user can toggle 3D flip mode
     };
   }
 
@@ -37,10 +43,24 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      // Ignore quota errors in private mode
-    }
+    } catch (e) {}
     updateHeader();
+  }
+
+  function earnStars(amount) {
+    if (!amount || amount <= 0) return;
+    state.stars += amount;
+    state.packCharge = (state.packCharge || 0) + amount;
+    saveState();
+  }
+
+  function getReadyPacksCount() {
+    const cost = state.packCost || 25;
+    return Math.floor((state.packCharge || 0) / cost);
+  }
+
+  function getLockedStickers() {
+    return STICKERS.filter(s => !state.unlockedStickers.includes(s.id));
   }
 
   // -------------------------------------------------------
@@ -74,6 +94,24 @@
       (isl.words || []).forEach(w => all.push(w));
     });
     return all;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast-bar');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+  }
+
+  function makeClozeSentence(wordObj) {
+    if (!wordObj || !wordObj.example) return null;
+    const escapedWord = wordObj.en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp('\\b' + escapedWord + '\\b', 'i');
+    if (!regex.test(wordObj.example)) return null;
+    return wordObj.example.replace(regex, '_____');
   }
 
   // -------------------------------------------------------
@@ -239,7 +277,7 @@
   }
 
   // -------------------------------------------------------
-  // 5. Header & Navigation
+  // 5. Header & Mastery Calculators
   // -------------------------------------------------------
   const mainView = document.getElementById('main-view');
 
@@ -250,7 +288,13 @@
     const soundEl = document.getElementById('btn-sound-toggle');
 
     if (starEl) starEl.textContent = state.stars;
-    if (stEl) stEl.textContent = `${state.unlockedStickers.length}/${STICKERS.length}`;
+    if (stEl) {
+      const ready = getReadyPacksCount();
+      const locked = getLockedStickers().length;
+      stEl.textContent = (ready > 0 && locked > 0)
+        ? `${state.unlockedStickers.length}/${STICKERS.length} 🎁`
+        : `${state.unlockedStickers.length}/${STICKERS.length}`;
+    }
     if (speedEl) speedEl.textContent = state.slowSpeech ? '🐢 Yavaş' : '🐇 Normal';
     if (soundEl) soundEl.textContent = state.soundOn ? '🔊' : '🔇';
   }
@@ -263,14 +307,68 @@
     saveState();
   }
 
-  function getIslandProgress(island) {
-    const rec = state.completedRounds[island.id] || {};
-    let done = 0;
-    if (rec.cards > 0) done++;
-    if (rec.quiz > 0) done++;
-    if (rec.grammar > 0) done++;
-    if (rec.phonics > 0) done++;
-    return Math.round((done / 4) * 100);
+  function getIslandStats(isl) {
+    const wordsTotal = isl.words.length;
+    const wordsDone = isl.words.filter(w => state.quizMastered[`${isl.id}::${w.en}`]).length;
+    const sentTotal = isl.sentences.length;
+    const sentDone = isl.sentences.filter(s => state.solvedSentences[`${isl.id}::${s.en}`]).length;
+    const phTotal = isl.phonics.length;
+    const phDone = isl.phonics.filter((p, idx) => state.solvedPhonics[`${isl.id}::${idx}`]).length;
+    const total = wordsTotal + sentTotal + phTotal;
+    const done = wordsDone + sentDone + phDone;
+    return {
+      wordsDone, wordsTotal,
+      sentDone, sentTotal,
+      phDone, phTotal,
+      pct: total ? Math.round((done / total) * 100) : 0
+    };
+  }
+
+  function renderPackMeterHtml(btnId) {
+    const cost = state.packCost || 25;
+    const charge = state.packCharge || 0;
+    const ready = getReadyPacksCount();
+    const lockedCount = getLockedStickers().length;
+    const curFill = Math.min(cost, charge);
+    const pct = Math.min(100, Math.round((curFill / cost) * 100));
+
+    if (lockedCount === 0) {
+      return `
+        <div class="pack-meter-card">
+          <div class="pack-meter-left">
+            <div class="pack-meter-title">
+              <span>👑 Tüm Çıkartmalar Tamamlandı!</span>
+              <span>${STICKERS.length}/${STICKERS.length}</span>
+            </div>
+            <div class="pack-meter-track"><div class="pack-meter-fill" style="width:100%"></div></div>
+          </div>
+          <button id="${btnId}" class="btn-secondary">🎀 Albüme Bak</button>
+        </div>
+      `;
+    }
+
+    const remaining = Math.max(0, cost - charge);
+    return `
+      <div class="pack-meter-card">
+        <div class="pack-meter-left">
+          <div class="pack-meter-title">
+            <span>🎁 Sürpriz Çıkartma Paketi</span>
+            <span>${ready > 0 ? `${ready} Paket Hazır!` : `${charge} / ${cost} ⭐`}</span>
+          </div>
+          <div class="pack-meter-track">
+            <div class="pack-meter-fill" style="width:${ready > 0 ? 100 : pct}%"></div>
+          </div>
+          <div style="font-size:0.84rem;color:#7B6B8D;margin-top:5px;">
+            ${ready > 0
+              ? 'Harika çalıştın! Yeni çıkartmanı açmak için butona dokun!'
+              : `Yeni sürpriz çıkartma için <strong>${remaining} ⭐</strong> daha topla!`}
+          </div>
+        </div>
+        ${ready > 0
+          ? `<button id="${btnId}" class="btn-primary pulse">🎁 Paketi Aç! (${ready})</button>`
+          : `<button id="${btnId}" class="btn-ghost">🎀 Albüm (${state.unlockedStickers.length}/${STICKERS.length})</button>`}
+      </div>
+    `;
   }
 
   // -------------------------------------------------------
@@ -299,7 +397,7 @@
 
     const islandsHtml = ISLANDS.map(isl => {
       const m = getStickerById(isl.mascotId);
-      const pct = getIslandProgress(isl);
+      const st = getIslandStats(isl);
       return `
         <div class="island-card" data-island="${esc(isl.id)}" style="background: linear-gradient(160deg, #FFFFFF 35%, ${esc(isl.bgSoft)} 100%);">
           <div class="island-top">
@@ -311,12 +409,12 @@
             </div>
           </div>
           <div class="island-meta">
-            <span class="meta-chip">🃏 ${isl.words.length} Kelime</span>
-            <span class="meta-chip">🚂 ${isl.sentences.length} Cümle</span>
-            <span class="meta-chip">🎵 ${isl.phonics.length} Ses</span>
+            <span class="meta-chip">🎧 ${st.wordsDone}/${st.wordsTotal} Kelime</span>
+            <span class="meta-chip">🚂 ${st.sentDone}/${st.sentTotal} Cümle</span>
+            <span class="meta-chip">🎵 ${st.phDone}/${st.phTotal} Ses</span>
           </div>
-          <div class="island-progress-wrap" title="Ada İlerlemesi: %${pct}">
-            <div class="island-progress-fill" style="width:${pct}%"></div>
+          <div class="island-progress-wrap" title="Ada Ustalığı: %${st.pct}">
+            <div class="island-progress-fill" style="width:${st.pct}%"></div>
           </div>
         </div>
       `;
@@ -327,10 +425,11 @@
         <div id="hero-mascot-tap" class="hero-mascot" title="Bana dokun!">${mascot.svg}</div>
         <div class="hero-text">
           <h1>${greetName} ☁️✨</h1>
-          <p>Bir ada seç, oyunları tamamla ve <strong>Sürpriz Çıkartma Paketleri</strong> kazan!</p>
+          <p>Oyunları oyna, <strong>⭐ Yıldız</strong> biriktir ve her <strong>${state.packCost || 25} ⭐</strong> ile yeni bir <strong>Sürpriz Çıkartma</strong> aç!</p>
         </div>
       </section>
 
+      ${renderPackMeterHtml('btn-home-pack')}
       ${rescueHtml}
 
       <h2 class="section-title">🗺️ Macera Adaları</h2>
@@ -345,6 +444,18 @@
         AudioEngine.playTone('pop');
         const cheers = ['Hello! Let us play!', 'You are a star!', 'Great job!', 'Let us learn English!'];
         AudioEngine.speakEn(cheers[Math.floor(Math.random() * cheers.length)]);
+      });
+    }
+
+    const packBtn = document.getElementById('btn-home-pack');
+    if (packBtn) {
+      packBtn.addEventListener('click', () => {
+        AudioEngine.playTone('pop');
+        if (getReadyPacksCount() > 0 && getLockedStickers().length > 0) {
+          openMysteryPack(() => renderHome());
+        } else {
+          renderAlbum();
+        }
       });
     }
 
@@ -372,13 +483,13 @@
     const isl = ISLANDS.find(i => i.id === islandId);
     if (!isl) return renderHome();
     const mascot = getStickerById(isl.mascotId);
-    const rec = state.completedRounds[isl.id] || {};
+    const st = getIslandStats(isl);
 
     mainView.innerHTML = `
       <div class="view-nav">
         <button id="btn-back-home" class="btn-ghost">⬅️ Adalara Dön</button>
         <span class="island-badge" style="background:${esc(isl.color)}55;font-size:0.95rem;padding:6px 14px;">
-          ${esc(isl.bulletins)}
+          ${esc(isl.bulletins)} · %${st.pct} Tamamlandı
         </span>
       </div>
 
@@ -392,31 +503,31 @@
 
       <div class="modes-grid">
         <div class="mode-card" data-mode="cards">
-          <div class="mode-icon" style="background:#EAF6FF;">🃏</div>
+          <div class="mode-icon" style="background:#EAF6FF;">📖</div>
           <h3>1. Bulut Kartları</h3>
-          <p>Kelimeleri dinle, kartı çevir ve Türkçe anlamıyla örnek cümlesini keşfet!</p>
-          <span class="mode-tag">${rec.cards ? `✅ ${rec.cards} tur tamamlandı` : 'Önce buradan başla!'}</span>
+          <p>Tüm ${isl.words.length} kelimeyi kategori kategori dinle, anlamını ve örnek cümlesini öğren!</p>
+          <span class="mode-tag">Açık & Çevirmeli Kartlar</span>
         </div>
 
         <div class="mode-card" data-mode="quiz">
           <div class="mode-icon" style="background:#FFF0F6;">🎧</div>
           <h3>2. Dinle ve Yakala</h3>
-          <p>İngilizce sesi dinle, doğru görseli bul! Yanlış yaparsan Bulutçuk sana ipucu verir.</p>
-          <span class="mode-tag">${rec.quiz ? `✅ ${rec.quiz} tur tamamlandı` : '6 soruluk eğlenceli tur'}</span>
+          <p>Dinle-Bul, Türkçe→İngilizce ve Cümlede Boşluk modlarıyla tüm kelimeleri fethet!</p>
+          <span class="mode-tag">✅ ${st.wordsDone} / ${st.wordsTotal} Kelime Bilindi</span>
         </div>
 
         <div class="mode-card" data-mode="grammar">
           <div class="mode-icon" style="background:#F3EBFF;">🚂</div>
           <h3>3. Cümle Treni</h3>
-          <p>Kelime bulutlarını doğru sıraya diz ve İngilizce cümle kurmayı öğren!</p>
-          <span class="mode-tag">${rec.grammar ? `✅ ${rec.grammar} tur tamamlandı` : 'Gramer yapbozu'}</span>
+          <p>Konu seç, kelime bulutlarını sıraya diz ve İngilizce cümle kur!</p>
+          <span class="mode-tag">✅ ${st.sentDone} / ${st.sentTotal} Cümle Kuruldu</span>
         </div>
 
         <div class="mode-card" data-mode="phonics">
           <div class="mode-icon" style="background:#FFF8DE;">🎵</div>
           <h3>4. Ses Avı (Fonetik)</h3>
-          <p>Kafiyeli kelimeleri ve kısa sesleri kulağınla yakala!</p>
-          <span class="mode-tag">${rec.phonics ? `✅ ${rec.phonics} tur tamamlandı` : 'Fonetik oyunu'}</span>
+          <p>Kafiyeli kelimeleri, kısa sesleri ve harfleri kulağınla yakala!</p>
+          <span class="mode-tag">✅ ${st.phDone} / ${st.phTotal} Ses Çözüldü</span>
         </div>
       </div>
     `;
@@ -431,26 +542,27 @@
         AudioEngine.playTone('pop');
         const mode = c.getAttribute('data-mode');
         if (mode === 'cards') startFlashcards(isl);
-        else if (mode === 'quiz') startQuiz(isl);
-        else if (mode === 'grammar') startGrammar(isl);
-        else if (mode === 'phonics') startPhonics(isl);
+        else if (mode === 'quiz') renderQuizSetup(isl);
+        else if (mode === 'grammar') renderGrammarSetup(isl);
+        else if (mode === 'phonics') renderPhonicsSetup(isl);
       });
     });
   }
 
   // -------------------------------------------------------
-  // 8. MODE 1: BULUT KARTLARI (3D Flashcards)
+  // 8. MODE 1: BULUT KARTLARI (Full Deck + Open/Flip Toggle)
   // -------------------------------------------------------
   function startFlashcards(isl) {
     const categories = ['Hepsi', ...Array.from(new Set(isl.words.map(w => w.cat)))];
     let selectedCat = 'Hepsi';
-    let deck = shuffle(isl.words).slice(0, Math.min(8, isl.words.length));
+    let deck = isl.words.slice();
     let idx = 0;
     let flipped = false;
+    let learnedInSession = 0;
 
-    function rebuildDeck() {
-      const filtered = selectedCat === 'Hepsi' ? isl.words : isl.words.filter(w => w.cat === selectedCat);
-      deck = shuffle(filtered).slice(0, Math.min(8, filtered.length));
+    function rebuildDeck(doShuffle = false) {
+      const filtered = selectedCat === 'Hepsi' ? isl.words.slice() : isl.words.filter(w => w.cat === selectedCat);
+      deck = doShuffle ? shuffle(filtered) : filtered;
       idx = 0;
       flipped = false;
       render();
@@ -458,50 +570,84 @@
 
     function render() {
       const w = deck[idx];
-      const pct = Math.round(((idx) / deck.length) * 100);
+      const pct = Math.round(((idx + 1) / deck.length) * 100);
+      const isWeak = Boolean(state.weakWords[w.en]);
+      const isKnown = Boolean(state.masteredWords[w.en] || state.quizMastered[`${isl.id}::${w.en}`]);
+      const badgeClass = isWeak ? 'weak' : (isKnown ? 'ok' : 'new');
+      const badgeText = isWeak ? '🔥 Tekrar Gerekli' : (isKnown ? '✅ Çalışıldı' : '✨ Yeni Kelime');
 
-      const pillsHtml = categories.length > 2 ? `
+      const pillsHtml = `
         <div class="cat-pills">
-          ${categories.map(cat => `
-            <button class="cat-pill ${cat === selectedCat ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>
-          `).join('')}
+          ${categories.map(cat => {
+            const cnt = cat === 'Hepsi' ? isl.words.length : isl.words.filter(x => x.cat === cat).length;
+            return `<button class="cat-pill ${cat === selectedCat ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)} (${cnt})</button>`;
+          }).join('')}
         </div>
-      ` : '';
+      `;
+
+      const cardBodyHtml = state.flashcardOpenMode ? `
+        <div class="study-card-open">
+          <span class="study-status-badge ${badgeClass}">${badgeText} · ${esc(w.cat)}</span>
+          <div class="fc-emoji">${esc(w.emoji)}</div>
+          <div class="fc-en">${esc(w.en)}</div>
+          <div style="margin:8px 0 6px;">
+            <button id="btn-fc-speak-front" class="btn-secondary">🔊 Kelimeyi Dinle</button>
+          </div>
+          <div class="study-divider"></div>
+          <div class="fc-tr">${esc(w.tr)}</div>
+          <div class="fc-example">${esc(w.example)}</div>
+          <div class="fc-example-tr">${esc(w.exampleTr)}</div>
+          <div style="margin-top:10px;">
+            <button id="btn-fc-speak-ex" class="btn-ghost" style="padding:7px 15px;min-height:38px;font-size:0.9rem;">🔊 Örnek Cümleyi Dinle</button>
+          </div>
+        </div>
+      ` : `
+        <div class="flashcard-scene" id="fc-scene">
+          <div class="flashcard ${flipped ? 'flipped' : ''}" id="fc-card">
+            <div class="fc-face fc-front">
+              <span class="study-status-badge ${badgeClass}">${badgeText}</span>
+              <div class="fc-emoji">${esc(w.emoji)}</div>
+              <div class="fc-en">${esc(w.en)}</div>
+              <button id="btn-fc-speak-front" class="btn-secondary" style="margin-top:8px;">🔊 Dinle</button>
+              <div class="fc-tap-hint">👆 Türkçesini görmek için karta dokun</div>
+            </div>
+            <div class="fc-face fc-back">
+              <div class="fc-tr">${esc(w.tr)}</div>
+              <div class="fc-example">${esc(w.example)}</div>
+              <div class="fc-example-tr">${esc(w.exampleTr)}</div>
+              <button id="btn-fc-speak-ex" class="btn-secondary" style="margin-top:12px;">🔊 Cümleyi Dinle</button>
+              <div class="fc-tap-hint">👆 Ön yüz için karta dokun</div>
+            </div>
+          </div>
+        </div>
+      `;
 
       mainView.innerHTML = `
         <div class="view-nav">
           <button id="btn-back-hub" class="btn-ghost">⬅️ ${esc(isl.title)}</button>
-          <span style="font-weight:700;color:#7B6B8D;">🃏 Bulut Kartları</span>
+          <span style="font-weight:700;color:#7B6B8D;">📖 Bulut Kartları (${deck.length} Kelime)</span>
         </div>
 
         <div class="game-box">
           ${pillsHtml}
+
+          <div class="mode-toggle-row">
+            <button id="btn-mode-open" class="choice-pill blue ${state.flashcardOpenMode ? 'active' : ''}">📖 Açık Öğrenme (Hepsi Görünür)</button>
+            <button id="btn-mode-flip" class="choice-pill blue ${!state.flashcardOpenMode ? 'active' : ''}">🃏 Çevirmeli Kart</button>
+            <button id="btn-fc-shuffle" class="choice-pill">🔀 Karıştır</button>
+          </div>
+
           <div class="progress-bar-row">
             <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
             <div class="progress-label">${idx + 1} / ${deck.length}</div>
           </div>
 
-          <div class="flashcard-scene" id="fc-scene">
-            <div class="flashcard ${flipped ? 'flipped' : ''}" id="fc-card">
-              <div class="fc-face fc-front">
-                <div class="fc-emoji">${esc(w.emoji)}</div>
-                <div class="fc-en">${esc(w.en)}</div>
-                <button id="btn-fc-speak-front" class="btn-secondary" style="margin-top:10px;">🔊 Dinle</button>
-                <div class="fc-tap-hint">👆 Türkçesini görmek için karta dokun</div>
-              </div>
-              <div class="fc-face fc-back">
-                <div class="fc-tr">${esc(w.tr)}</div>
-                <div class="fc-example">${esc(w.example)}</div>
-                <div class="fc-example-tr">${esc(w.exampleTr)}</div>
-                <button id="btn-fc-speak-ex" class="btn-secondary" style="margin-top:12px;">🔊 Cümleyi Dinle</button>
-                <div class="fc-tap-hint">👆 Ön yüz için karta dokun</div>
-              </div>
-            </div>
-          </div>
+          ${cardBodyHtml}
 
-          <div class="fc-actions">
-            <button id="btn-fc-again" class="btn-ghost">🔄 Tekrar Et</button>
-            <button id="btn-fc-know" class="btn-mint">⭐ Öğrendim!</button>
+          <div class="fc-nav-row">
+            <button id="btn-fc-prev" class="btn-ghost" ${idx === 0 ? 'disabled style="opacity:0.45;"' : ''}>◀️ Önceki</button>
+            <button id="btn-fc-weak" class="btn-ghost" style="border-color:#FFB3CE;color:#C2356C;">🔄 Zorlandım</button>
+            <button id="btn-fc-know" class="btn-mint">✅ Öğrendim & İleri ▶️</button>
           </div>
         </div>
       `;
@@ -513,17 +659,38 @@
       mainView.querySelectorAll('.cat-pill').forEach(p => {
         p.addEventListener('click', () => {
           selectedCat = p.getAttribute('data-cat');
-          rebuildDeck();
+          rebuildDeck(false);
         });
       });
 
-      const cardEl = document.getElementById('fc-card');
-      document.getElementById('fc-scene').addEventListener('click', (e) => {
-        if (e.target.closest('button')) return;
-        flipped = !flipped;
-        cardEl.classList.toggle('flipped', flipped);
-        AudioEngine.playTone('pop');
+      document.getElementById('btn-mode-open').addEventListener('click', () => {
+        state.flashcardOpenMode = true;
+        saveState();
+        render();
       });
+
+      document.getElementById('btn-mode-flip').addEventListener('click', () => {
+        state.flashcardOpenMode = false;
+        flipped = false;
+        saveState();
+        render();
+      });
+
+      document.getElementById('btn-fc-shuffle').addEventListener('click', () => {
+        AudioEngine.playTone('pop');
+        rebuildDeck(true);
+      });
+
+      const sceneEl = document.getElementById('fc-scene');
+      if (sceneEl) {
+        const cardEl = document.getElementById('fc-card');
+        sceneEl.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          flipped = !flipped;
+          cardEl.classList.toggle('flipped', flipped);
+          AudioEngine.playTone('pop');
+        });
+      }
 
       document.getElementById('btn-fc-speak-front').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -535,24 +702,55 @@
         AudioEngine.speakEn(w.example);
       });
 
-      document.getElementById('btn-fc-again').addEventListener('click', () => {
+      document.getElementById('btn-fc-prev').addEventListener('click', () => {
+        if (idx > 0) {
+          AudioEngine.playTone('pop');
+          idx--;
+          flipped = false;
+          render();
+        }
+      });
+
+      document.getElementById('btn-fc-weak').addEventListener('click', () => {
         AudioEngine.playTone('pop');
-        deck.push(w);
-        idx++;
-        flipped = false;
-        render();
+        if (!state.weakWords[w.en]) {
+          state.weakWords[w.en] = { en: w.en, tr: w.tr, emoji: w.emoji, misses: 1 };
+        }
+        saveState();
+        showToast(`"${w.en}" Kurtarma Turu listesine eklendi! 🔄`);
+        if (idx < deck.length - 1) {
+          idx++;
+          flipped = false;
+          render();
+        }
       });
 
       document.getElementById('btn-fc-know').addEventListener('click', () => {
         AudioEngine.playTone('ok');
         state.masteredWords[w.en] = (state.masteredWords[w.en] || 0) + 1;
-        idx++;
-        flipped = false;
-        if (idx >= deck.length) {
-          recordRoundComplete(isl.id, 'cards');
-          openMysteryPack(4, `${isl.title} - Bulut Kartlarını bitirdin!`, () => renderIslandHub(isl.id));
+        learnedInSession++;
+        if (learnedInSession % 8 === 0) {
+          earnStars(2);
+          showToast('Harika çalışma! 8 kart çalıştın +2 ⭐ kazandın!');
         } else {
+          saveState();
+        }
+
+        if (idx < deck.length - 1) {
+          idx++;
+          flipped = false;
           render();
+        } else {
+          recordRoundComplete(isl.id, 'cards');
+          const bonus = learnedInSession >= 4 ? 2 : 1;
+          earnStars(bonus);
+          showRoundSummary({
+            title: `${isl.title} - Kartlar Tamamlandı!`,
+            subtitle: `${selectedCat} grubundaki ${deck.length} kelimeyi inceledin! Şimdi Dinle ve Yakala ile test zamanı!`,
+            starsEarned: bonus,
+            onContinue: () => renderIslandHub(isl.id),
+            continueLabel: '✨ Adama Dön'
+          });
         }
       });
     }
@@ -561,30 +759,189 @@
   }
 
   // -------------------------------------------------------
-  // 9. MODE 2: DİNLE VE YAKALA (Anti-Spam Spaced Quiz)
+  // 9. MODE 2: DİNLE VE YAKALA (Full-Word Smart Quiz + 3 Modes)
   // -------------------------------------------------------
-  function startQuiz(isl, customWords = null) {
-    const isRescue = Array.isArray(customWords);
-    const pool = isRescue ? customWords : isl.words;
-    const allDistractors = isRescue ? getAllWords() : isl.words;
-    const queue = shuffle(pool).slice(0, Math.min(6, pool.length));
-    const totalInitial = queue.length;
-    let cleared = 0;
-    let locked = false;
-    let showWordText = false;
-    let feedback = null; // { type: 'good'|'retry', text: '' }
-
-    function buildOptions(target) {
-      const others = shuffle(allDistractors.filter(w => w.en !== target.en && w.tr !== target.tr)).slice(0, 3);
-      return shuffle([target, ...others]);
-    }
-
-    let currentOptions = buildOptions(queue[0]);
+  function renderQuizSetup(isl) {
+    const categories = ['Hepsi', ...Array.from(new Set(isl.words.map(w => w.cat)))];
+    let selectedCat = 'Hepsi';
+    let selectedMode = 'mixed'; // 'listen_tr' | 'tr_en' | 'cloze' | 'mixed'
+    let selectedCount = 10;     // 10 | 20 | 999 (all)
 
     function render() {
-      const target = queue[0];
+      const pool = selectedCat === 'Hepsi' ? isl.words : isl.words.filter(w => w.cat === selectedCat);
+      const masteredInPool = pool.filter(w => state.quizMastered[`${isl.id}::${w.en}`]).length;
+      const unseenInPool = pool.length - masteredInPool;
+
+      mainView.innerHTML = `
+        <div class="view-nav">
+          <button id="btn-back-hub" class="btn-ghost">⬅️ ${esc(isl.title)}</button>
+          <span style="font-weight:700;color:#7B6B8D;">🎧 Dinle ve Yakala Ayarları</span>
+        </div>
+
+        <div class="setup-card">
+          <div class="coverage-pill">
+            📊 Seçili grupta: <strong>${masteredInPool} / ${pool.length}</strong> kelime bilindi
+            ${unseenInPool > 0 ? ` · 🆕 <strong>${unseenInPool}</strong> yeni kelime bekliyor!` : ' · 🎉 Hepsini bildin, tekrar zamanı!'}
+          </div>
+
+          <div class="setup-section">
+            <span class="setup-label">1. Hangi Kelimeleri Çalışalım?</span>
+            <div class="choice-pills">
+              ${categories.map(cat => {
+                const cnt = cat === 'Hepsi' ? isl.words.length : isl.words.filter(w => w.cat === cat).length;
+                return `<button class="choice-pill ${cat === selectedCat ? 'active' : ''}" data-qcat="${esc(cat)}">${esc(cat)} (${cnt})</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <span class="setup-label">2. Oyun Türü Seç:</span>
+            <div class="choice-pills">
+              <button class="choice-pill blue ${selectedMode === 'mixed' ? 'active' : ''}" data-qmode="mixed">🎲 Karışık (Önerilen)</button>
+              <button class="choice-pill blue ${selectedMode === 'listen_tr' ? 'active' : ''}" data-qmode="listen_tr">🎧 Dinle → Türkçe Bul</button>
+              <button class="choice-pill blue ${selectedMode === 'tr_en' ? 'active' : ''}" data-qmode="tr_en">🇹🇷 Türkçe → İngilizce Bul</button>
+              <button class="choice-pill blue ${selectedMode === 'cloze' ? 'active' : ''}" data-qmode="cloze">💬 Cümlede Boşluk</button>
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <span class="setup-label">3. Kaç Soru Olsun? (Önce bilinmeyen ve zayıf kelimeler gelir!)</span>
+            <div class="choice-pills">
+              <button class="choice-pill ${selectedCount === 10 ? 'active' : ''}" data-qcnt="10">⚡ 10 Soru</button>
+              ${pool.length > 10 ? `<button class="choice-pill ${selectedCount === 20 ? 'active' : ''}" data-qcnt="20">🌟 20 Soru</button>` : ''}
+              <button class="choice-pill ${selectedCount === 999 ? 'active' : ''}" data-qcnt="999">🏆 Hepsi (${pool.length} Kelime)</button>
+            </div>
+          </div>
+
+          <div style="text-align:center;margin-top:22px;">
+            <button id="btn-launch-quiz" class="btn-primary btn-xl">🚀 Oyuna Başla!</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-back-hub').addEventListener('click', () => renderIslandHub(isl.id));
+
+      mainView.querySelectorAll('[data-qcat]').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedCat = b.getAttribute('data-qcat');
+          render();
+        });
+      });
+      mainView.querySelectorAll('[data-qmode]').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedMode = b.getAttribute('data-qmode');
+          render();
+        });
+      });
+      mainView.querySelectorAll('[data-qcnt]').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedCount = Number(b.getAttribute('data-qcnt'));
+          render();
+        });
+      });
+
+      document.getElementById('btn-launch-quiz').addEventListener('click', () => {
+        AudioEngine.playTone('pop');
+        const poolNow = selectedCat === 'Hepsi' ? isl.words : isl.words.filter(w => w.cat === selectedCat);
+        // Smart prioritization: 1) Weak words, 2) Unseen in quiz, 3) Mastered
+        const weakPart = shuffle(poolNow.filter(w => state.weakWords[w.en]));
+        const unseenPart = shuffle(poolNow.filter(w => !state.weakWords[w.en] && !state.quizMastered[`${isl.id}::${w.en}`]));
+        const seenPart = shuffle(poolNow.filter(w => !state.weakWords[w.en] && state.quizMastered[`${isl.id}::${w.en}`]));
+        const ordered = [...weakPart, ...unseenPart, ...seenPart];
+        const finalCount = Math.min(selectedCount, ordered.length);
+        startQuiz(isl, ordered.slice(0, finalCount), selectedMode, false);
+      });
+    }
+
+    render();
+  }
+
+  function startQuiz(isl, wordList, quizMode = 'mixed', isRescue = false) {
+    const allDistractors = isRescue ? getAllWords() : (isl ? isl.words : getAllWords());
+    const queue = wordList.map(w => ({ word: w, qType: pickQuestionType(w, quizMode) }));
+    const totalInitial = queue.length;
+    let cleared = 0;
+    let mistakes = 0;
+    let starsThisRound = 0;
+    let locked = false;
+    let showWordText = false;
+    let feedback = null;
+
+    function pickQuestionType(w, mode) {
+      if (mode === 'listen_tr') return 'listen_tr';
+      if (mode === 'tr_en') return 'tr_en';
+      if (mode === 'cloze') return makeClozeSentence(w) ? 'cloze' : 'tr_en';
+      // Mixed: balanced variety
+      const types = ['listen_tr', 'listen_tr', 'tr_en'];
+      if (makeClozeSentence(w)) types.push('cloze');
+      return types[Math.floor(Math.random() * types.length)];
+    }
+
+    function buildOptions(target) {
+      const sameCat = allDistractors.filter(w => w.en !== target.en && w.tr !== target.tr && w.cat === target.cat);
+      const otherCat = allDistractors.filter(w => w.en !== target.en && w.tr !== target.tr && w.cat !== target.cat);
+      const picked = [...shuffle(sameCat), ...shuffle(otherCat)].slice(0, 3);
+      return shuffle([target, ...picked]);
+    }
+
+    let currentOptions = buildOptions(queue[0].word);
+
+    function render() {
+      const current = queue[0];
+      const target = current.word;
+      const qType = current.qType;
       const pct = Math.min(100, Math.round((cleared / totalInitial) * 100));
       const miniMascot = getStickerById('bulut_book');
+
+      let promptHtml = '';
+      if (qType === 'listen_tr') {
+        promptHtml = `
+          <div style="font-size:0.95rem;color:#7B6B8D;margin-bottom:10px;">
+            🎧 İngilizce sesi dinle ve doğru Türkçe kartı seç!
+          </div>
+          <button id="btn-quiz-speak" class="quiz-big-speaker" title="Dinle">🔊</button>
+          <div class="quiz-word-reveal">
+            ${showWordText ? esc(target.en) : '<button id="btn-toggle-word" class="btn-ghost" style="font-size:0.86rem;padding:6px 14px;min-height:36px;">👁️ Yazılışını Göster</button>'}
+          </div>
+        `;
+      } else if (qType === 'tr_en') {
+        promptHtml = `
+          <div style="font-size:0.95rem;color:#7B6B8D;margin-bottom:6px;">
+            🇹🇷 Bu kelimenin <strong>İngilizcesi</strong> hangisi?
+          </div>
+          <div style="font-size:3.2rem;margin:4px 0;">${esc(target.emoji)}</div>
+          <div style="font-size:1.75rem;font-weight:700;color:#D44782;">${esc(target.tr)}</div>
+        `;
+      } else {
+        const clozeText = makeClozeSentence(target) || '_____';
+        const formatted = esc(clozeText).replace('_____', '<span class="cloze-blank">_____</span>');
+        promptHtml = `
+          <div style="font-size:0.95rem;color:#7B6B8D;margin-bottom:6px;">
+            💬 Cümledeki boşluğa hangi İngilizce kelime gelmeli?
+          </div>
+          <div class="cloze-sentence">${formatted}</div>
+          <div class="cloze-tr">${esc(target.emoji)} "${esc(target.exampleTr)}"</div>
+          <div style="margin-top:8px;">
+            <button id="btn-quiz-speak" class="btn-ghost" style="padding:6px 14px;min-height:36px;font-size:0.88rem;">🔊 Cümleyi Dinle</button>
+          </div>
+        `;
+      }
+
+      const optionsHtml = currentOptions.map((opt, i) => {
+        if (qType === 'listen_tr') {
+          return `
+            <button class="option-btn" data-idx="${i}">
+              <span class="opt-emoji">${esc(opt.emoji)}</span>
+              <span>${esc(opt.tr)}</span>
+            </button>
+          `;
+        }
+        return `
+          <button class="option-btn" data-idx="${i}" style="justify-content:center;text-align:center;">
+            <span style="font-size:1.25rem;">${esc(opt.en)}</span>
+          </button>
+        `;
+      }).join('');
 
       const fbHtml = feedback ? `
         <div class="feedback-bubble ${feedback.type}">
@@ -605,39 +962,27 @@
             <div class="progress-label">${cleared} / ${totalInitial}</div>
           </div>
 
-          <div class="quiz-prompt-box">
-            <div style="font-size:0.95rem;color:#7B6B8D;margin-bottom:10px;">
-              Sesi dinle ve doğru kartı seç!
-            </div>
-            <button id="btn-quiz-speak" class="quiz-big-speaker" title="Dinle">🔊</button>
-            <div class="quiz-word-reveal">
-              ${showWordText ? esc(target.en) : '<button id="btn-toggle-word" class="btn-ghost" style="font-size:0.86rem;padding:6px 14px;min-height:36px;">👁️ Yazılışını Göster</button>'}
-            </div>
-          </div>
-
-          <div class="options-grid">
-            ${currentOptions.map((opt, i) => `
-              <button class="option-btn" data-idx="${i}">
-                <span class="opt-emoji">${esc(opt.emoji)}</span>
-                <span>${esc(opt.tr)}</span>
-              </button>
-            `).join('')}
-          </div>
-
+          <div class="quiz-prompt-box">${promptHtml}</div>
+          <div class="options-grid">${optionsHtml}</div>
           ${fbHtml}
         </div>
       `;
 
-      AudioEngine.speakEn(target.en);
+      if (qType === 'listen_tr') {
+        AudioEngine.speakEn(target.en);
+      }
 
       document.getElementById('btn-back-hub').addEventListener('click', () => {
         if (isRescue) renderHome();
-        else renderIslandHub(isl.id);
+        else renderQuizSetup(isl);
       });
 
-      document.getElementById('btn-quiz-speak').addEventListener('click', () => {
-        AudioEngine.speakEn(target.en);
-      });
+      const speakBtn = document.getElementById('btn-quiz-speak');
+      if (speakBtn) {
+        speakBtn.addEventListener('click', () => {
+          AudioEngine.speakEn(qType === 'cloze' ? target.example : target.en);
+        });
+      }
 
       const toggleBtn = document.getElementById('btn-toggle-word');
       if (toggleBtn) {
@@ -656,13 +1001,15 @@
             locked = true;
             btn.classList.add('correct');
             AudioEngine.playTone('ok');
-            state.stars += 1;
+            if (qType !== 'listen_tr') AudioEngine.speakEn(qType === 'cloze' ? target.example : target.en);
+
+            earnStars(1);
+            starsThisRound += 1;
+            if (isl) state.quizMastered[`${isl.id}::${target.en}`] = true;
             state.masteredWords[target.en] = (state.masteredWords[target.en] || 0) + 1;
             if (state.weakWords[target.en]) {
               state.weakWords[target.en].misses -= 1;
-              if (state.weakWords[target.en].misses <= 0) {
-                delete state.weakWords[target.en];
-              }
+              if (state.weakWords[target.en].misses <= 0) delete state.weakWords[target.en];
             }
             saveState();
 
@@ -670,8 +1017,8 @@
               type: 'good',
               text: `<strong>Harika! ✨</strong> "${esc(target.en)}" = <strong>${esc(target.tr)}</strong>! (${esc(target.example)})`
             };
-            const fbContainer = mainView.querySelector('.feedback-bubble');
-            if (fbContainer) fbContainer.remove();
+            const existing = mainView.querySelector('.feedback-bubble');
+            if (existing) existing.remove();
             mainView.querySelector('.game-box').insertAdjacentHTML('beforeend', `
               <div class="feedback-bubble good">
                 <div class="feedback-mini-mascot">${miniMascot.svg}</div>
@@ -687,19 +1034,28 @@
               feedback = null;
 
               if (queue.length === 0) {
-                if (!isRescue) recordRoundComplete(isl.id, 'quiz');
-                openMysteryPack(5, isRescue ? 'Kurtarma Turunu başardın!' : `${isl.title} - Dinle ve Yakala bitti!`, () => {
-                  if (isRescue) renderHome();
-                  else renderIslandHub(isl.id);
+                const bonus = mistakes === 0 ? 4 : 2;
+                earnStars(bonus);
+                starsThisRound += bonus;
+                if (!isRescue && isl) recordRoundComplete(isl.id, 'quiz');
+                showRoundSummary({
+                  title: isRescue ? 'Kurtarma Turu Tamamlandı!' : `${isl.title} - Dinle ve Yakala Bitti!`,
+                  subtitle: mistakes === 0
+                    ? `Sıfır hata ile muhteşem bir tur! (+2 ekstra mükemmellik yıldızı!)`
+                    : `${totalInitial} soruyu bitirdin, ${mistakes} küçük deneme ile hepsini öğrendin!`,
+                  starsEarned: starsThisRound,
+                  onContinue: () => isRescue ? renderHome() : renderQuizSetup(isl),
+                  continueLabel: isRescue ? '🏠 Ana Sayfaya Dön' : '🎮 Yeni Tur Seç'
                 });
               } else {
-                currentOptions = buildOptions(queue[0]);
+                currentOptions = buildOptions(queue[0].word);
                 render();
               }
             }, 1150);
           } else {
-            // ANTI-SPAM: cooldown + clear Turkish coaching + re-queue target 2 cards later!
+            // ANTI-SPAM + Turkish coaching + re-queue 2-3 cards later
             locked = true;
+            mistakes++;
             btn.classList.add('wrong');
             AudioEngine.playTone('wrong');
 
@@ -709,16 +1065,17 @@
             state.weakWords[target.en].misses += 1;
             saveState();
 
-            // Re-insert this tricky word 2 slots later so guessing doesn't skip learning
-            if (!queue.slice(1).some(q => q.en === target.en)) {
+            if (!queue.slice(1).some(q => q.word.en === target.en)) {
               const insertPos = Math.min(queue.length, 3);
-              queue.splice(insertPos, 0, target);
+              queue.splice(insertPos, 0, { word: target, qType: current.qType });
             }
 
             showWordText = true;
             feedback = {
               type: 'retry',
-              text: `Küçük bir ipucu 💡 Seçtiğin kart <strong>"${esc(chosen.en)}" (${esc(chosen.tr)})</strong> demekti. Biz <strong>"${esc(target.en)}"</strong> kelimesini arıyoruz, tekrar dinleyelim!`
+              text: qType === 'listen_tr'
+                ? `Küçük bir ipucu 💡 Seçtiğin kart <strong>"${esc(chosen.en)}" (${esc(chosen.tr)})</strong> demekti. Biz <strong>"${esc(target.en)}"</strong> kelimesini arıyoruz, tekrar dinleyelim!`
+                : `Küçük bir ipucu 💡 <strong>"${esc(chosen.en)}"</strong> = "${esc(chosen.tr)}" demekti. Bizim aradığımız kelime <strong>"${esc(target.tr)}"</strong>!`
             };
 
             const existingFb = mainView.querySelector('.feedback-bubble');
@@ -731,10 +1088,10 @@
             `);
 
             const revealEl = mainView.querySelector('.quiz-word-reveal');
-            if (revealEl) revealEl.textContent = target.en;
+            if (revealEl && qType === 'listen_tr') revealEl.textContent = target.en;
 
             setTimeout(() => {
-              AudioEngine.speakEn(target.en);
+              if (qType === 'listen_tr') AudioEngine.speakEn(target.en);
               locked = false;
             }, 780);
           }
@@ -749,20 +1106,94 @@
     const weakArr = Object.values(state.weakWords || {}).sort((a, b) => b.misses - a.misses);
     if (!weakArr.length) return renderHome();
     const all = getAllWords();
-    const enriched = weakArr.map(w => all.find(x => x.en === w.en) || Object.assign({ example: w.en, exampleTr: w.tr }, w));
-    startQuiz(null, enriched);
+    const enriched = weakArr.map(w => all.find(x => x.en === w.en) || Object.assign({ example: w.en, exampleTr: w.tr, cat: 'Tekrar' }, w));
+    startQuiz(null, enriched, 'mixed', true);
   }
 
   // -------------------------------------------------------
-  // 10. MODE 3: CÜMLE TRENİ (Grammar Sentence Builder)
+  // 10. MODE 3: CÜMLE TRENİ (135 Sentences + Topic Filter)
   // -------------------------------------------------------
-  function startGrammar(isl) {
-    const questions = shuffle(isl.sentences).slice(0, Math.min(5, isl.sentences.length));
+  function renderGrammarSetup(isl) {
+    const tags = ['Hepsi', ...Array.from(new Set(isl.sentences.map(s => s.grammarTag)))];
+    let selectedTag = 'Hepsi';
+    let selectedCount = 8;
+
+    function render() {
+      const pool = selectedTag === 'Hepsi' ? isl.sentences : isl.sentences.filter(s => s.grammarTag === selectedTag);
+      const solvedCnt = pool.filter(s => state.solvedSentences[`${isl.id}::${s.en}`]).length;
+      const unseenCnt = pool.length - solvedCnt;
+
+      mainView.innerHTML = `
+        <div class="view-nav">
+          <button id="btn-back-hub" class="btn-ghost">⬅️ ${esc(isl.title)}</button>
+          <span style="font-weight:700;color:#7B6B8D;">🚂 Cümle Treni Ayarları</span>
+        </div>
+
+        <div class="setup-card">
+          <div class="coverage-pill">
+            🚂 Seçili konuda: <strong>${solvedCnt} / ${pool.length}</strong> cümle kuruldu
+            ${unseenCnt > 0 ? ` · 🆕 <strong>${unseenCnt}</strong> yeni cümle var!` : ' · 🎉 Hepsini kurdun!'}
+          </div>
+
+          <div class="setup-section">
+            <span class="setup-label">1. Gramer Konusu Seç:</span>
+            <div class="choice-pills">
+              ${tags.map(t => {
+                const cnt = t === 'Hepsi' ? isl.sentences.length : isl.sentences.filter(s => s.grammarTag === t).length;
+                return `<button class="choice-pill ${t === selectedTag ? 'active' : ''}" data-gtag="${esc(t)}">${esc(t)} (${cnt})</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <span class="setup-label">2. Kaç Cümle Kuralım? (Önce yeni cümleler gelir!)</span>
+            <div class="choice-pills">
+              <button class="choice-pill blue ${selectedCount === 8 ? 'active' : ''}" data-gcnt="8">⚡ 8 Cümle</button>
+              ${pool.length > 8 ? `<button class="choice-pill blue ${selectedCount === 15 ? 'active' : ''}" data-gcnt="15">🌟 15 Cümle</button>` : ''}
+              <button class="choice-pill blue ${selectedCount === 999 ? 'active' : ''}" data-gcnt="999">🏆 Hepsi (${pool.length} Cümle)</button>
+            </div>
+          </div>
+
+          <div style="text-align:center;margin-top:22px;">
+            <button id="btn-launch-grammar" class="btn-primary btn-xl">🚂 Treni Çalıştır!</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-back-hub').addEventListener('click', () => renderIslandHub(isl.id));
+      mainView.querySelectorAll('[data-gtag]').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedTag = b.getAttribute('data-gtag');
+          render();
+        });
+      });
+      mainView.querySelectorAll('[data-gcnt]').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedCount = Number(b.getAttribute('data-gcnt'));
+          render();
+        });
+      });
+
+      document.getElementById('btn-launch-grammar').addEventListener('click', () => {
+        AudioEngine.playTone('pop');
+        const poolNow = selectedTag === 'Hepsi' ? isl.sentences : isl.sentences.filter(s => s.grammarTag === selectedTag);
+        const unseen = shuffle(poolNow.filter(s => !state.solvedSentences[`${isl.id}::${s.en}`]));
+        const seen = shuffle(poolNow.filter(s => state.solvedSentences[`${isl.id}::${s.en}`]));
+        const list = [...unseen, ...seen].slice(0, Math.min(selectedCount, poolNow.length));
+        startGrammar(isl, list);
+      });
+    }
+
+    render();
+  }
+
+  function startGrammar(isl, questions) {
     let qIdx = 0;
     let pool = [];
     let chosen = [];
     let feedback = null;
     let solved = false;
+    let starsThisRound = 0;
 
     function loadQuestion() {
       const q = questions[qIdx];
@@ -815,6 +1246,7 @@
 
           <div class="fc-actions">
             ${!solved ? `
+              <button id="btn-hint-train" class="btn-ghost">💡 İpucu</button>
               <button id="btn-clear-train" class="btn-ghost">🧹 Temizle</button>
               <button id="btn-check-train" class="btn-primary">✨ Kontrol Et</button>
             ` : `
@@ -827,7 +1259,7 @@
         </div>
       `;
 
-      document.getElementById('btn-back-hub').addEventListener('click', () => renderIslandHub(isl.id));
+      document.getElementById('btn-back-hub').addEventListener('click', () => renderGrammarSetup(isl));
 
       mainView.querySelectorAll('[data-add]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -854,6 +1286,18 @@
         });
       });
 
+      const hintBtn = document.getElementById('btn-hint-train');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          AudioEngine.playTone('pop');
+          feedback = {
+            type: 'retry',
+            text: `💡 <strong>İpucu:</strong> İlk kelime <strong>"${esc(q.tokens[0])}"</strong>. ${esc(q.hint)}`
+          };
+          render();
+        });
+      }
+
       const clearBtn = document.getElementById('btn-clear-train');
       if (clearBtn) {
         clearBtn.addEventListener('click', () => {
@@ -875,8 +1319,9 @@
           }
           if (built === q.en) {
             solved = true;
-            state.stars += 2;
-            saveState();
+            state.solvedSentences[`${isl.id}::${q.en}`] = true;
+            earnStars(1);
+            starsThisRound += 1;
             AudioEngine.playTone('ok');
             AudioEngine.speakEn(q.en);
             feedback = { type: 'good', text: `<strong>Süper cümle! 🎉</strong> ${esc(q.en)}` };
@@ -898,7 +1343,15 @@
           qIdx++;
           if (qIdx >= questions.length) {
             recordRoundComplete(isl.id, 'grammar');
-            openMysteryPack(5, `${isl.title} - Cümle Trenini tamamladın!`, () => renderIslandHub(isl.id));
+            earnStars(2);
+            starsThisRound += 2;
+            showRoundSummary({
+              title: `${isl.title} - Cümle Treni Bitti!`,
+              subtitle: `${questions.length} İngilizce cümleyi başarıyla kurdun!`,
+              starsEarned: starsThisRound,
+              onContinue: () => renderGrammarSetup(isl),
+              continueLabel: '🚂 Yeni Cümleler Seç'
+            });
           } else {
             loadQuestion();
             render();
@@ -911,17 +1364,93 @@
   }
 
   // -------------------------------------------------------
-  // 11. MODE 4: SES AVI (Phonics)
+  // 11. MODE 4: SES AVI (80 Phonics Questions + Group Filter)
   // -------------------------------------------------------
-  function startPhonics(isl) {
-    const questions = shuffle(isl.phonics);
+  function renderPhonicsSetup(isl) {
+    const groups = ['Hepsi', ...Array.from(new Set(isl.phonics.map(p => p.group)))];
+    let selectedGroup = 'Hepsi';
+    let selectedCount = 8;
+
+    function render() {
+      const indexed = isl.phonics.map((p, idx) => ({ p, idx }));
+      const pool = selectedGroup === 'Hepsi' ? indexed : indexed.filter(x => x.p.group === selectedGroup);
+      const solvedCnt = pool.filter(x => state.solvedPhonics[`${isl.id}::${x.idx}`]).length;
+      const unseenCnt = pool.length - solvedCnt;
+
+      mainView.innerHTML = `
+        <div class="view-nav">
+          <button id="btn-back-hub" class="btn-ghost">⬅️ ${esc(isl.title)}</button>
+          <span style="font-weight:700;color:#7B6B8D;">🎵 Ses Avı (Fonetik) Ayarları</span>
+        </div>
+
+        <div class="setup-card">
+          <div class="coverage-pill">
+            🎵 Seçili seslerde: <strong>${solvedCnt} / ${pool.length}</strong> soru çözüldü
+            ${unseenCnt > 0 ? ` · 🆕 <strong>${unseenCnt}</strong> yeni soru var!` : ' · 🎉 Hepsini çözdün!'}
+          </div>
+
+          <div class="setup-section">
+            <span class="setup-label">1. Ses Grubu Seç:</span>
+            <div class="choice-pills">
+              ${groups.map(g => {
+                const cnt = g === 'Hepsi' ? isl.phonics.length : isl.phonics.filter(p => p.group === g).length;
+                return `<button class="choice-pill ${g === selectedGroup ? 'active' : ''}" data-pgroup="${esc(g)}">${esc(g)} (${cnt})</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <span class="setup-label">2. Kaç Soru Oynayalım?</span>
+            <div class="choice-pills">
+              <button class="choice-pill blue ${selectedCount === 8 ? 'active' : ''}" data-pcnt="8">⚡ 8 Soru</button>
+              <button class="choice-pill blue ${selectedCount === 999 ? 'active' : ''}" data-pcnt="999">🏆 Hepsi (${pool.length} Soru)</button>
+            </div>
+          </div>
+
+          <div style="text-align:center;margin-top:22px;">
+            <button id="btn-launch-phonics" class="btn-primary btn-xl">🎵 Ses Avına Başla!</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-back-hub').addEventListener('click', () => renderIslandHub(isl.id));
+      mainView.querySelectorAll('[data-pgroup]').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedGroup = b.getAttribute('data-pgroup');
+          render();
+        });
+      });
+      mainView.querySelectorAll('[data-pcnt]').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedCount = Number(b.getAttribute('data-pcnt'));
+          render();
+        });
+      });
+
+      document.getElementById('btn-launch-phonics').addEventListener('click', () => {
+        AudioEngine.playTone('pop');
+        const allIdx = isl.phonics.map((p, idx) => ({ p, idx }));
+        const poolNow = selectedGroup === 'Hepsi' ? allIdx : allIdx.filter(x => x.p.group === selectedGroup);
+        const unseen = shuffle(poolNow.filter(x => !state.solvedPhonics[`${isl.id}::${x.idx}`]));
+        const seen = shuffle(poolNow.filter(x => state.solvedPhonics[`${isl.id}::${x.idx}`]));
+        const list = [...unseen, ...seen].slice(0, Math.min(selectedCount, poolNow.length));
+        startPhonics(isl, list);
+      });
+    }
+
+    render();
+  }
+
+  function startPhonics(isl, questions) {
     let idx = 0;
     let answered = false;
     let feedback = null;
-    let currentOpts = shuffle(questions[0].options);
+    let starsThisRound = 0;
+    let currentOpts = shuffle(questions[0].p.options);
 
     function render() {
-      const q = questions[idx];
+      const item = questions[idx];
+      const q = item.p;
       const pct = Math.round((idx / questions.length) * 100);
       const mascot = getStickerById('bulut_music');
       const isSpeakTarget = q.targetWord && !q.targetWord.includes(' ');
@@ -984,7 +1513,7 @@
         document.getElementById('btn-ph-target').addEventListener('click', () => AudioEngine.speakEn(q.targetWord));
       }
 
-      document.getElementById('btn-back-hub').addEventListener('click', () => renderIslandHub(isl.id));
+      document.getElementById('btn-back-hub').addEventListener('click', () => renderPhonicsSetup(isl));
 
       mainView.querySelectorAll('[data-pspeak]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1002,8 +1531,9 @@
 
           if (o.isCorrect) {
             answered = true;
-            state.stars += 2;
-            saveState();
+            state.solvedPhonics[`${isl.id}::${item.idx}`] = true;
+            earnStars(1);
+            starsThisRound += 1;
             AudioEngine.playTone('ok');
             AudioEngine.speakEn(o.word);
             feedback = { type: 'good', text: `<strong>Harika kulak! 🎵</strong> ${esc(q.explanationTr)}` };
@@ -1038,9 +1568,17 @@
           feedback = null;
           if (idx >= questions.length) {
             recordRoundComplete(isl.id, 'phonics');
-            openMysteryPack(4, `${isl.title} - Ses Avını tamamladın!`, () => renderIslandHub(isl.id));
+            earnStars(2);
+            starsThisRound += 2;
+            showRoundSummary({
+              title: `${isl.title} - Ses Avı Bitti!`,
+              subtitle: `${questions.length} fonetik sorusunu kulağınla çözdün!`,
+              starsEarned: starsThisRound,
+              onContinue: () => renderPhonicsSetup(isl),
+              continueLabel: '🎵 Yeni Sesler Seç'
+            });
           } else {
-            currentOpts = shuffle(questions[idx].options);
+            currentOpts = shuffle(questions[idx].p.options);
             render();
           }
         });
@@ -1051,12 +1589,122 @@
   }
 
   // -------------------------------------------------------
-  // 12. STICKER ALBUM & MYSTERY CLOUD PACK
+  // 12. ROUND SUMMARY & BALANCED STICKER PACK ECONOMY
+  // -------------------------------------------------------
+  function showRoundSummary({ title, subtitle, starsEarned, onContinue, continueLabel }) {
+    const modal = document.getElementById('pack-modal');
+    const stage = document.getElementById('pack-stage');
+    const cost = state.packCost || 25;
+    const charge = state.packCharge || 0;
+    const ready = getReadyPacksCount();
+    const lockedCount = getLockedStickers().length;
+    const pct = Math.min(100, Math.round((Math.min(charge, cost) / cost) * 100));
+    const mascot = getStickerById('star_bear');
+
+    modal.classList.remove('hidden');
+    AudioEngine.playTone('fanfare');
+    launchConfetti();
+
+    stage.innerHTML = `
+      <div style="width:110px;height:110px;margin:0 auto 6px;">${mascot.svg}</div>
+      <h2 style="margin:0 0 6px;">🎉 ${esc(title)}</h2>
+      <p style="margin:0 0 12px;color:#7B6B8D;">${esc(subtitle)}</p>
+
+      <div class="summary-stats">
+        <div class="star-badge">Bu Tur: +${starsEarned} ⭐</div>
+        <div class="star-badge" style="background:#EEF7FF;color:#2E78B5;">Toplam: ${state.stars} ⭐</div>
+      </div>
+
+      ${lockedCount > 0 ? `
+        <div style="background:#FFF7FB;border:2px solid #FFE1EE;border-radius:16px;padding:12px 14px;margin-bottom:16px;text-align:left;">
+          <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.92rem;margin-bottom:6px;">
+            <span>🎁 Sürpriz Çıkartma Paketi</span>
+            <span>${ready > 0 ? 'HAZIR! 🎉' : `${charge} / ${cost} ⭐`}</span>
+          </div>
+          <div class="pack-meter-track">
+            <div class="pack-meter-fill" style="width:${ready > 0 ? 100 : pct}%"></div>
+          </div>
+          <div style="font-size:0.84rem;color:#7B6B8D;margin-top:6px;text-align:center;">
+            ${ready > 0
+              ? 'Yıldız çubuğu doldu! Sürpriz Bulut Paketini şimdi açabilirsin!'
+              : `Yeni çıkartma paketi için <strong>${cost - charge} ⭐</strong> kaldı!`}
+          </div>
+        </div>
+      ` : ''}
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        ${ready > 0 && lockedCount > 0 ? `<button id="btn-sum-open-pack" class="btn-primary pulse">🎁 Paketi Aç!</button>` : ''}
+        <button id="btn-sum-continue" class="${ready > 0 && lockedCount > 0 ? 'btn-ghost' : 'btn-primary'}">${esc(continueLabel || '✨ Devam Et')}</button>
+      </div>
+    `;
+
+    const openBtn = document.getElementById('btn-sum-open-pack');
+    if (openBtn) {
+      openBtn.addEventListener('click', () => {
+        openMysteryPack(onContinue);
+      });
+    }
+
+    document.getElementById('btn-sum-continue').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      if (onContinue) onContinue();
+    });
+  }
+
+  function openMysteryPack(onDone) {
+    const cost = state.packCost || 25;
+    const locked = getLockedStickers();
+    if (getReadyPacksCount() <= 0 || locked.length === 0) return;
+
+    const modal = document.getElementById('pack-modal');
+    const stage = document.getElementById('pack-stage');
+    modal.classList.remove('hidden');
+    AudioEngine.playTone('fanfare');
+
+    stage.innerHTML = `
+      <h2 style="margin:0 0 6px;">🎁 Sürpriz Bulut Paketi!</h2>
+      <p style="margin:0 0 8px;color:#7B6B8D;">Emeğinin ödülü hazır! Paketi açmak için dokun!</p>
+      <div id="btn-open-parcel" class="mystery-parcel" title="Paketi açmak için dokun!">🎁</div>
+      <p style="font-weight:700;color:#D44782;margin:4px 0 12px;">👆 Açmak için hediyeye dokun!</p>
+    `;
+
+    document.getElementById('btn-open-parcel').addEventListener('click', () => {
+      state.packCharge = Math.max(0, (state.packCharge || 0) - cost);
+      const won = locked[Math.floor(Math.random() * locked.length)];
+      state.unlockedStickers.push(won.id);
+      saveState();
+
+      AudioEngine.playTone('fanfare');
+      launchConfetti();
+      AudioEngine.speakEn(won.enCheer);
+
+      stage.innerHTML = `
+        <span class="grammar-tag" style="background:#FFF0F6;color:#D44782;">✨ YENİ ÇIKARTMA AÇILDI! ✨</span>
+        <div class="revealed-sticker">${won.svg}</div>
+        <h2 style="margin:6px 0 4px;">${esc(won.name)}</h2>
+        <p style="margin:0 0 18px;color:#7B6B8D;">"${esc(won.enCheer)}" — ${esc(won.trCheer)}</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button id="btn-pack-album" class="btn-secondary">🎀 Albüme Bak</button>
+          <button id="btn-pack-continue" class="btn-primary">✨ Devam Et</button>
+        </div>
+      `;
+
+      document.getElementById('btn-pack-album').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        renderAlbum();
+      });
+      document.getElementById('btn-pack-continue').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        if (onDone) onDone();
+      });
+    });
+  }
+
+  // -------------------------------------------------------
+  // 13. STICKER ALBUM
   // -------------------------------------------------------
   function renderAlbum() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    const lockedCount = STICKERS.filter(s => !state.unlockedStickers.includes(s.id)).length;
-    const canBuyPack = state.stars >= 10 && lockedCount > 0;
 
     const slotsHtml = STICKERS.map(st => {
       const unlocked = state.unlockedStickers.includes(st.id);
@@ -1076,16 +1724,7 @@
         <span style="font-weight:700;color:#D44782;">🎀 Çıkartma Albümüm</span>
       </div>
 
-      <div class="album-header-bar">
-        <div>
-          <h2 style="margin:0 0 4px;">☁️ Bulutçuk ve Arkadaşları (${state.unlockedStickers.length}/${STICKERS.length})</h2>
-          <p style="margin:0;color:#7B6B8D;font-size:0.92rem;">Açık çıkartmalara dokunursan sana İngilizce tezahürat yaparlar!</p>
-        </div>
-        <button id="btn-buy-pack" class="btn-primary" ${canBuyPack ? '' : 'disabled style="opacity:0.55;cursor:not-allowed;"'}>
-          ${lockedCount === 0 ? '🎉 Hepsini Topladın!' : '🎁 10 ⭐ Sürpriz Paket Aç'}
-        </button>
-      </div>
-
+      ${renderPackMeterHtml('btn-album-pack')}
       <div id="album-cheer-banner"></div>
       <div class="stickers-grid">${slotsHtml}</div>
     `;
@@ -1095,12 +1734,14 @@
       renderHome();
     });
 
-    const buyBtn = document.getElementById('btn-buy-pack');
-    if (buyBtn && canBuyPack) {
-      buyBtn.addEventListener('click', () => {
-        state.stars -= 10;
-        saveState();
-        openMysteryPack(0, 'Yıldızlarınla Sürpriz Bulut Paketi aldın!', () => renderAlbum());
+    const packBtn = document.getElementById('btn-album-pack');
+    if (packBtn) {
+      packBtn.addEventListener('click', () => {
+        if (getReadyPacksCount() > 0 && getLockedStickers().length > 0) {
+          openMysteryPack(() => renderAlbum());
+        } else {
+          showToast(`Yeni paket için ${(state.packCost || 25) - (state.packCharge || 0)} ⭐ daha biriktir!`);
+        }
       });
     }
 
@@ -1122,77 +1763,8 @@
     });
   }
 
-  function openMysteryPack(starsEarned, reasonText, onDone) {
-    if (starsEarned > 0) {
-      state.stars += starsEarned;
-      saveState();
-    }
-    const modal = document.getElementById('pack-modal');
-    const stage = document.getElementById('pack-stage');
-    const locked = STICKERS.filter(s => !state.unlockedStickers.includes(s.id));
-
-    modal.classList.remove('hidden');
-    AudioEngine.playTone('fanfare');
-    launchConfetti();
-
-    stage.innerHTML = `
-      <h2 style="margin:0 0 6px;">🎉 Tebrikler! 🎉</h2>
-      <p style="margin:0 0 8px;color:#7B6B8D;">${esc(reasonText)}</p>
-      ${starsEarned > 0 ? `<div class="star-badge" style="margin-bottom:10px;">+${starsEarned} ⭐ Kazandın!</div>` : ''}
-      <div id="btn-open-parcel" class="mystery-parcel" title="Paketi açmak için dokun!">🎁</div>
-      <p style="font-weight:700;color:#D44782;margin:4px 0 12px;">👆 Sürpriz Bulut Paketini açmak için dokun!</p>
-    `;
-
-    document.getElementById('btn-open-parcel').addEventListener('click', () => {
-      AudioEngine.playTone('fanfare');
-      launchConfetti();
-
-      if (locked.length > 0) {
-        const won = locked[Math.floor(Math.random() * locked.length)];
-        state.unlockedStickers.push(won.id);
-        saveState();
-        AudioEngine.speakEn(won.enCheer);
-
-        stage.innerHTML = `
-          <span class="grammar-tag" style="background:#FFF0F6;color:#D44782;">✨ YENİ ÇIKARTMA AÇILDI! ✨</span>
-          <div class="revealed-sticker">${won.svg}</div>
-          <h2 style="margin:6px 0 4px;">${esc(won.name)}</h2>
-          <p style="margin:0 0 18px;color:#7B6B8D;">"${esc(won.enCheer)}" — ${esc(won.trCheer)}</p>
-          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-            <button id="btn-pack-album" class="btn-secondary">🎀 Albüme Bak</button>
-            <button id="btn-pack-continue" class="btn-primary">✨ Devam Et</button>
-          </div>
-        `;
-
-        document.getElementById('btn-pack-album').addEventListener('click', () => {
-          modal.classList.add('hidden');
-          renderAlbum();
-        });
-        document.getElementById('btn-pack-continue').addEventListener('click', () => {
-          modal.classList.add('hidden');
-          if (onDone) onDone();
-        });
-      } else {
-        state.stars += 5;
-        saveState();
-        const trophy = getStickerById('bulut_rainbow_trophy');
-        AudioEngine.speakEn('You collected all stickers! Amazing!');
-        stage.innerHTML = `
-          <div class="revealed-sticker">${trophy.svg}</div>
-          <h2 style="margin:6px 0 6px;">Tüm Çıkartmalar Tamam! 👑</h2>
-          <p style="margin:0 0 16px;color:#7B6B8D;">Sana ekstra <strong>+5 ⭐</strong> hediye! Yeni bültenlerle yeni çıkartmalar gelecek!</p>
-          <button id="btn-pack-continue" class="btn-primary">✨ Harika!</button>
-        `;
-        document.getElementById('btn-pack-continue').addEventListener('click', () => {
-          modal.classList.add('hidden');
-          if (onDone) onDone();
-        });
-      }
-    });
-  }
-
   // -------------------------------------------------------
-  // 13. PARENT DASHBOARD (Math Gate + Weak Words + Backup)
+  // 14. PARENT DASHBOARD (Math Gate + Reset + Pace + Weak Words)
   // -------------------------------------------------------
   function openParentModal() {
     const modal = document.getElementById('parent-modal');
@@ -1206,7 +1778,7 @@
     body.innerHTML = `
       <div class="parent-section" style="text-align:center;">
         <h3>🔒 Veli Doğrulaması</h3>
-        <p style="color:#7B6B8D;margin-top:0;">Devam etmek için işlemi çözün: <strong>${a} + ${b} = ?</strong></p>
+        <p style="color:#7B6B8D;margin-top:0;">Veli Köşesi ve sıfırlama ayarları için işlemi çözün: <strong>${a} + ${b} = ?</strong></p>
         <input id="parent-gate-input" type="number" inputmode="numeric" class="parent-input" style="max-width:160px;text-align:center;" placeholder="Cevap" />
         <div>
           <button id="btn-gate-enter" class="btn-secondary">Giriş Yap</button>
@@ -1233,8 +1805,13 @@
   function renderParentDashboard() {
     const body = document.getElementById('parent-body');
     const weakList = Object.values(state.weakWords || {}).sort((a, b) => b.misses - a.misses);
-    const masteredCount = Object.keys(state.masteredWords || {}).length;
-    const totalWords = getAllWords().length;
+    const totalWords = ISLANDS.reduce((acc, i) => acc + i.words.length, 0);
+    const totalSent = ISLANDS.reduce((acc, i) => acc + i.sentences.length, 0);
+    const totalPh = ISLANDS.reduce((acc, i) => acc + i.phonics.length, 0);
+    const quizDone = Object.keys(state.quizMastered || {}).length;
+    const sentDone = Object.keys(state.solvedSentences || {}).length;
+    const phDone = Object.keys(state.solvedPhonics || {}).length;
+    const curCost = state.packCost || 25;
 
     const weakHtml = weakList.length
       ? weakList.map(w => `
@@ -1255,11 +1832,25 @@
       </div>
 
       <div class="parent-section">
-        <h3>📊 Genel İlerleme</h3>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:0.94rem;">
+        <h3>🎁 Çıkartma Kazanma Hızı</h3>
+        <p style="font-size:0.86rem;color:#7B6B8D;margin-top:0;">
+          Bir Sürpriz Çıkartma Paketi açmak için gereken yıldız sayısını belirleyin:
+        </p>
+        <div class="choice-pills">
+          <button class="choice-pill ${curCost === 15 ? 'active' : ''}" data-pcost="15">Kolay (15 ⭐)</button>
+          <button class="choice-pill ${curCost === 25 ? 'active' : ''}" data-pcost="25">Dengeli (25 ⭐)</button>
+          <button class="choice-pill ${curCost === 40 ? 'active' : ''}" data-pcost="40">Zorlu (40 ⭐)</button>
+        </div>
+      </div>
+
+      <div class="parent-section">
+        <h3>📊 Genel İlerleme Raporu</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.9rem;">
           <span class="meta-chip">⭐ Yıldız: <strong>${state.stars}</strong></span>
           <span class="meta-chip">🎀 Çıkartma: <strong>${state.unlockedStickers.length}/${STICKERS.length}</strong></span>
-          <span class="meta-chip">📚 Öğrenilen Kelime: <strong>${masteredCount}/${totalWords}</strong></span>
+          <span class="meta-chip">🎧 Kelime Testi: <strong>${quizDone}/${totalWords}</strong></span>
+          <span class="meta-chip">🚂 Cümle: <strong>${sentDone}/${totalSent}</strong></span>
+          <span class="meta-chip">🎵 Fonetik: <strong>${phDone}/${totalPh}</strong></span>
         </div>
       </div>
 
@@ -1274,18 +1865,18 @@
         ` : ''}
       </div>
 
-      <div class="parent-section">
-        <h3>💾 Cihazlar Arası Yedekleme (iPad ↔ PC/Mac)</h3>
-        <p style="font-size:0.86rem;color:#7B6B8D;margin-top:0;">
-          İlerlemeyi ve çıkartmaları başka bir cihaza aktarmak için yedek indirip yükleyebilirsiniz.
+      <div class="parent-section" style="border-color:#FFD1E4;background:#FFF7FA;">
+        <h3>🔄 Sıfırlama & Cihazlar Arası Yedekleme</h3>
+        <p style="font-size:0.85rem;color:#7B6B8D;margin-top:0;">
+          Kayıtlar bu cihazın tarayıcı hafızasında (localStorage) tutulur; sayfa yenilense de silinmez. Kızınıza sıfırdan vermek için alttan sıfırlayabilirsiniz.
         </p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-reset-all" class="danger-btn">🗑️ Tüm İlerlemeyi Sıfırla</button>
           <button id="btn-export-json" class="btn-secondary" style="font-size:0.9rem;padding:8px 14px;">⬇️ Yedek İndir</button>
           <label class="btn-ghost" style="display:inline-flex;align-items:center;font-size:0.9rem;cursor:pointer;">
             ⬆️ Yedek Yükle
             <input id="input-import-json" type="file" accept=".json" style="display:none;" />
           </label>
-          <button id="btn-reset-all" class="btn-ghost" style="color:#C93A73;border-color:#FFC2D6;font-size:0.88rem;">🗑️ Sıfırla</button>
         </div>
       </div>
     `;
@@ -1294,7 +1885,17 @@
       state.childName = document.getElementById('p-name-input').value.trim();
       saveState();
       renderHome();
-      alert('İsim kaydedildi!');
+      showToast('Öğrenci ismi kaydedildi!');
+    });
+
+    body.querySelectorAll('[data-pcost]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.packCost = Number(btn.getAttribute('data-pcost'));
+        saveState();
+        renderParentDashboard();
+        renderHome();
+        showToast(`Paket hedefi ${state.packCost} ⭐ olarak güncellendi!`);
+      });
     });
 
     const rescueBtn = document.getElementById('btn-parent-rescue');
@@ -1335,7 +1936,7 @@
           saveState();
           renderParentDashboard();
           renderHome();
-          alert('Yedek başarıyla yüklendi!');
+          showToast('Yedek başarıyla yüklendi!');
         } catch (err) {
           alert('Geçersiz yedek dosyası.');
         }
@@ -1344,17 +1945,22 @@
     });
 
     document.getElementById('btn-reset-all').addEventListener('click', () => {
-      if (confirm('Tüm yıldızlar, ilerleme ve çıkartmalar sıfırlanacak. Emin misiniz?')) {
+      if (confirm('Tüm yıldızlar, çıkartmalar, kelime/cümle ilerlemesi sıfırlanacak ve uygulama sıfırdan başlayacak. Emin misiniz?')) {
+        const keepName = state.childName;
+        const keepCost = state.packCost;
         state = defaultState();
+        state.childName = keepName;
+        state.packCost = keepCost;
         saveState();
         renderParentDashboard();
         renderHome();
+        showToast('Tüm ilerleme sıfırlandı! Sıfırdan başlamaya hazır ✨');
       }
     });
   }
 
   // -------------------------------------------------------
-  // 14. App Initialization & Event Wiring
+  // 15. App Initialization & Event Wiring
   // -------------------------------------------------------
   function init() {
     const welcomeMascot = document.getElementById('welcome-mascot');
