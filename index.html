@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Bulut İngilizce" />
+  <meta name="theme-color" content="#89CFF0" />
+  <title>Bulut İngilizce Akademisi ☁️</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Decorative floating clouds -->
+  <div class="sky-bg" aria-hidden="true">
+    <div class="bg-cloud c1"></div>
+    <div class="bg-cloud c2"></div>
+    <div class="bg-cloud c3"></div>
+  </div>
+
+  <!-- iPad/Browser First Tap Audio Unlock Welcome Splash -->
+  <div id="welcome-overlay" class="overlay">
+    <div class="welcome-card">
+      <div id="welcome-mascot" class="welcome-mascot"></div>
+      <h1 class="welcome-title">Bulut İngilizce Akademisi</h1>
+      <p class="welcome-sub">Bulutçuk ve arkadaşlarıyla İngilizce oynamaya hazır mısın?</p>
+      <button id="btn-start-app" class="btn-primary btn-xl pulse">
+        ✨ Hadi Başlayalım! ✨
+      </button>
+      <p class="welcome-hint">🔊 Sesleri açmak için butona dokun!</p>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-left">
+        <button id="btn-home-logo" class="logo-btn" title="Ana Sayfa">
+          <span class="logo-cloud">☁️</span>
+          <span class="logo-text">Bulut Akademisi</span>
+        </button>
+      </div>
+
+      <div class="top-stats">
+        <button id="btn-speed-toggle" class="pill-btn" title="Konuşma Hızı">
+          <span id="speed-label">🐢 Yavaş</span>
+        </button>
+        <button id="btn-sound-toggle" class="pill-btn icon-only" title="Ses Efektleri">🔊</button>
+        <button id="btn-open-album" class="pill-btn album-pill" title="Çıkartma Albümüm">
+          <span>🎀</span>
+          <span id="header-stickers">0/19</span>
+        </button>
+        <div class="star-badge" title="Toplam Yıldız">
+          <span>⭐</span>
+          <span id="header-stars">0</span>
+        </div>
+        <button id="btn-parent-panel" class="pill-btn icon-only parent-btn" title="Veli Köşesi">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="main-view" class="main-view"></main>
+  </div>
+
+  <!-- Mystery Sticker Pack Modal -->
+  <div id="pack-modal" class="overlay hidden">
+    <div class="pack-card">
+      <div id="pack-stage"></div>
+    </div>
+  </div>
+
+  <!-- Parent Gate & Dashboard Modal -->
+  <div id="parent-modal" class="overlay hidden">
+    <div class="modal-card parent-card">
+      <div class="modal-header">
+        <h2>👨‍👩‍👧 Veli Köşesi</h2>
+        <button id="btn-close-parent" class="btn-close">✕</button>
+      </div>
+      <div id="parent-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Modular Data Files (Works on GitHub Pages AND offline!) -->
+  <script src="./data/stickers.js"></script>
+  <script src="./data/islands.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
