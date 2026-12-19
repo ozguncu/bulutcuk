@@ -1,8 +1,9 @@
 // =========================================================================
-// BULUT AKADEMİSİ v2 - MÜFREDAT ADALARI (data/islands.js)
+// BULUT AKADEMİSİ v3 - MÜFREDAT ADALARI (data/islands.js)
 // =========================================================================
-// 1. Haftadan 10. Haftaya kadar tüm İngilizce bültenlerin genişletilmiş
-// kelime, cümle yapbozu ve fonetik havuzu bu dosyadadır.
+// 1. Haftadan 11. Haftaya kadar tüm İngilizce bültenler (6 Ada) bu dosyadadır.
+// Tüm Cümle Treni ipuçları cevabı vermeyecek şekilde gerçek ipucu olarak
+// düzenlenmiştir.
 // =========================================================================
 
 window.BULUT_ISLANDS = [
@@ -354,7 +355,7 @@ window.BULUT_ISLANDS = [
           "years",
           "old."
         ],
-        "hint": "Önce 'I am', sonra yaş 'eight years old.'",
+        "hint": "Yaşımızı söylerken önce 'Ben' ve ona uygun yardımcı fiil, en sona ise 'years old.' gelir.",
         "grammarTag": "am / is / are"
       },
       {
@@ -427,7 +428,7 @@ window.BULUT_ISLANDS = [
           "my",
           "grandparents."
         ],
-        "hint": "They + are + my grandparents.",
+        "hint": "'Onlar' kelimesinden sonra çoğul yardımcı fiil olan 'are' gelir.",
         "grammarTag": "am / is / are"
       },
       {
@@ -451,7 +452,7 @@ window.BULUT_ISLANDS = [
           "a",
           "family."
         ],
-        "hint": "We + are + a family.",
+        "hint": "'We' (Biz) çoğul olduğu için yanına 'are' alır.",
         "grammarTag": "am / is / are"
       },
       {
@@ -475,7 +476,7 @@ window.BULUT_ISLANDS = [
           "a",
           "student."
         ],
-        "hint": "I + am + a student.",
+        "hint": "'I' (Ben) kelimesinden sonra her zaman 'am' gelir.",
         "grammarTag": "am / is / are"
       },
       {
@@ -502,7 +503,7 @@ window.BULUT_ISLANDS = [
           "years",
           "old."
         ],
-        "hint": "He + is not + ten years old.",
+        "hint": "Olumsuz cümlede 'not' kelimesi 'is'ten hemen sonra gelir.",
         "grammarTag": "Olumsuz"
       },
       {
@@ -515,7 +516,7 @@ window.BULUT_ISLANDS = [
           "from",
           "Canada."
         ],
-        "hint": "She + is not + from Canada.",
+        "hint": "Ülke adından önce 'from', olumsuz yapmak için ise 'is'ten sonra 'not' kullanılır.",
         "grammarTag": "Olumsuz"
       },
       {
@@ -527,7 +528,7 @@ window.BULUT_ISLANDS = [
           "not",
           "brothers."
         ],
-        "hint": "They + are not + brothers.",
+        "hint": "Olumsuz çoğul cümlede 'not' kelimesi 'are'dan hemen sonra gelir.",
         "grammarTag": "Olumsuz"
       },
       {
@@ -540,7 +541,7 @@ window.BULUT_ISLANDS = [
           "at",
           "school."
         ],
-        "hint": "I + am not + at school.",
+        "hint": "'Okulda' demek için 'at school' kullanılır; olumsuz yaparken 'am'den sonra 'not' koy!",
         "grammarTag": "Olumsuz"
       },
       {
@@ -576,7 +577,7 @@ window.BULUT_ISLANDS = [
           "my",
           "aunt."
         ],
-        "hint": "This is + my aunt.",
+        "hint": "Yakındaki tek bir aile üyesini tanıtırken cümle 'This is' ile başlar.",
         "grammarTag": "This is / These are"
       },
       {
@@ -600,7 +601,7 @@ window.BULUT_ISLANDS = [
           "my",
           "friends."
         ],
-        "hint": "Çoğul: These are + my friends.",
+        "hint": "Birden fazla kişiyi tanıtırken tekil değil çoğul kalıp ('These are') kullanılır.",
         "grammarTag": "This is / These are"
       },
       {
@@ -648,7 +649,7 @@ window.BULUT_ISLANDS = [
           "your",
           "cousins?"
         ],
-        "hint": "Çoğul: Are these + your cousins?",
+        "hint": "Çoğul bir soru sorarken 'Are' kelimesi cümlenin en başına gelir ve sona '?' konur.",
         "grammarTag": "Yes/No Sorusu"
       },
       {
@@ -673,7 +674,7 @@ window.BULUT_ISLANDS = [
           "living",
           "room."
         ],
-        "hint": "He is + in the living room.",
+        "hint": "Birinin odanın içinde olduğunu söylerken oda adının önüne 'in the' gelir.",
         "grammarTag": "Ev & Odalar"
       },
       {
@@ -685,7 +686,7 @@ window.BULUT_ISLANDS = [
           "help",
           "you."
         ],
-        "hint": "Aileye yardım ederken 'I can help you.' deriz.",
+        "hint": "'can' (yapabilmek) kelimesi özneden hemen sonra, 'help' (yardım etmek) fiilinden önce gelir.",
         "grammarTag": "Nezaket"
       },
       {
@@ -697,7 +698,7 @@ window.BULUT_ISLANDS = [
           "meet",
           "you!"
         ],
-        "hint": "Yeni biriyle tanışınca: Nice to meet you!",
+        "hint": "Yeni biriyle tanışırken kullanılan kalıp 'Nice' kelimesiyle başlar ve ünlemle biter.",
         "grammarTag": "Nezaket"
       }
     ],
@@ -1527,7 +1528,7 @@ window.BULUT_ISLANDS = [
           "it",
           "today?"
         ],
-        "hint": "Günü sormak için 'What day is it today?' deriz.",
+        "hint": "Günü soran soru cümlesi 'What day' ile başlar, en sona 'today?' gelir.",
         "grammarTag": "Günler"
       },
       {
@@ -1551,7 +1552,7 @@ window.BULUT_ISLANDS = [
           "Saturday",
           "today."
         ],
-        "hint": "It is + Saturday + today.",
+        "hint": "Gün isimleri büyük harfle yazılır ve cümle 'It is' ile başlar.",
         "grammarTag": "Günler"
       },
       {
@@ -1587,7 +1588,7 @@ window.BULUT_ISLANDS = [
           "a",
           "tablet."
         ],
-        "hint": "Yakın ve tekil: This is a tablet.",
+        "hint": "Yakındaki TEK bir eşyayı gösterirken 'This is' kullanılır.",
         "grammarTag": "This/That/These/Those"
       },
       {
@@ -1599,7 +1600,7 @@ window.BULUT_ISLANDS = [
           "my",
           "classroom."
         ],
-        "hint": "This is + my classroom.",
+        "hint": "Yakındaki tek bir yeri tanıtırken önce 'This is', sonra 'benim ...' gelir.",
         "grammarTag": "This/That/These/Those"
       },
       {
@@ -1623,7 +1624,7 @@ window.BULUT_ISLANDS = [
           "a",
           "computer."
         ],
-        "hint": "Uzak ve tekil: That is a computer.",
+        "hint": "Uzaktaki TEK bir eşyayı gösterirken 'This' değil 'That' kullanılır.",
         "grammarTag": "This/That/These/Those"
       },
       {
@@ -1635,7 +1636,7 @@ window.BULUT_ISLANDS = [
           "a",
           "bookcase."
         ],
-        "hint": "Uzak ve tekil: That is a bookcase.",
+        "hint": "Uzaktaki tek nesne için 'That is' ile başla, eşya adını en sona koy.",
         "grammarTag": "This/That/These/Those"
       },
       {
@@ -1658,7 +1659,7 @@ window.BULUT_ISLANDS = [
           "are",
           "pencils."
         ],
-        "hint": "Yakın ve çoğul: These are pencils.",
+        "hint": "Yakındaki BİRDEN FAZLA eşyayı gösterirken 'These are' kullanılır.",
         "grammarTag": "This/That/These/Those"
       },
       {
@@ -1680,7 +1681,7 @@ window.BULUT_ISLANDS = [
           "are",
           "chairs."
         ],
-        "hint": "Uzak ve çoğul: Those are chairs.",
+        "hint": "Uzaktaki BİRDEN FAZLA eşyayı gösterirken 'Those are' kullanılır.",
         "grammarTag": "This/That/These/Those"
       },
       {
@@ -1728,7 +1729,7 @@ window.BULUT_ISLANDS = [
           "are",
           "you?"
         ],
-        "hint": "Yaş sorarken: How old are you?",
+        "hint": "Yaş sorarken soru kalıbı 'How old' ile başlar.",
         "grammarTag": "Wh- Sorusu"
       },
       {
@@ -1740,7 +1741,7 @@ window.BULUT_ISLANDS = [
           "you",
           "from?"
         ],
-        "hint": "Where + are + you + from?",
+        "hint": "Nereli olduğunu sorarken 'Where' (Nerede/Nereden) en başa, 'from?' en sona gelir.",
         "grammarTag": "Wh- Sorusu"
       },
       {
@@ -1813,7 +1814,7 @@ window.BULUT_ISLANDS = [
           "basketball",
           "here."
         ],
-        "hint": "I + play + basketball + here.",
+        "hint": "Önce kişi ('I'), sonra yapılan iş ('play'), en sona ise 'burada' ('here.') gelir.",
         "grammarTag": "Okul Etkinliği"
       },
       {
@@ -1825,7 +1826,7 @@ window.BULUT_ISLANDS = [
           "my",
           "homework."
         ],
-        "hint": "Sorumluluk cümlesi: I do my homework.",
+        "hint": "Önce kişi ('I'), sonra 'yapmak' ('do') fiili, en sona 'ödevim' gelir.",
         "grammarTag": "Sorumluluk"
       },
       {
@@ -2733,7 +2734,7 @@ window.BULUT_ISLANDS = [
           "is",
           "it?"
         ],
-        "hint": "Renk sorarken 'What colour is it?' deriz.",
+        "hint": "Renk sorarken soru cümlesi 'What colour' ile başlar.",
         "grammarTag": "Renk & Sayı"
       },
       {
@@ -2746,7 +2747,7 @@ window.BULUT_ISLANDS = [
           "the",
           "pencil?"
         ],
-        "hint": "What colour is + the pencil?",
+        "hint": "Önce 'What colour is' sorusu, sonra rengini sorduğumuz eşya gelir.",
         "grammarTag": "Renk & Sayı"
       },
       {
@@ -2757,7 +2758,7 @@ window.BULUT_ISLANDS = [
           "is",
           "red."
         ],
-        "hint": "It + is + red.",
+        "hint": "Bir nesnenin rengini söylerken cümle 'It is' ile başlar, renk en sona gelir.",
         "grammarTag": "Renk & Sayı"
       },
       {
@@ -2772,7 +2773,7 @@ window.BULUT_ISLANDS = [
           "is",
           "orange."
         ],
-        "hint": "Önce 'This is a book.' sonra 'It is orange.'",
+        "hint": "İki kısa cümle var: önce nesneyi tanıt ('This is...'), sonra rengini söyle ('It is...').",
         "grammarTag": "Renk & Sayı"
       },
       {
@@ -2942,7 +2943,7 @@ window.BULUT_ISLANDS = [
           "is",
           "new."
         ],
-        "hint": "My + pencil + is + new.",
+        "hint": "Sıfat ('new' = yeni) cümlenin en sonunda, 'is' kelimesinden sonra yer alır.",
         "grammarTag": "my/your/his/her"
       },
       {
@@ -3028,7 +3029,7 @@ window.BULUT_ISLANDS = [
           "is",
           "small."
         ],
-        "hint": "Our + library + is + small.",
+        "hint": "'Our' (bizim) başa gelir; 'küçük' ('small.') cümlenin sonundadır.",
         "grammarTag": "our / their"
       },
       {
@@ -3054,7 +3055,7 @@ window.BULUT_ISLANDS = [
           "are",
           "nice."
         ],
-        "hint": "Their + drawings + are + nice.",
+        "hint": "Çoğul ('drawings') olduğu için 'is' değil 'are' kullanılır.",
         "grammarTag": "our / their"
       }
     ],
@@ -3658,7 +3659,7 @@ window.BULUT_ISLANDS = [
           "the",
           "rock."
         ],
-        "hint": "There is a frog + on the rock.",
+        "hint": "Önce 'Bir kurbağa var' kısmını kur, sonra nerede olduğunu ('on the rock.') ekle.",
         "grammarTag": "There is"
       },
       {
@@ -3695,7 +3696,7 @@ window.BULUT_ISLANDS = [
           "a",
           "butterfly."
         ],
-        "hint": "Tekil: There is a butterfly.",
+        "hint": "Tek bir canlıdan bahsettiğimiz için cümle 'There is' ile başlar.",
         "grammarTag": "There is"
       },
       {
@@ -3720,7 +3721,7 @@ window.BULUT_ISLANDS = [
           "a",
           "dragonfly."
         ],
-        "hint": "Tekil: There is a dragonfly.",
+        "hint": "Tekil canlılar için 'There are' değil 'There is' kullanılır.",
         "grammarTag": "There is"
       },
       {
@@ -3732,7 +3733,7 @@ window.BULUT_ISLANDS = [
           "a",
           "mosquito."
         ],
-        "hint": "There is + a mosquito.",
+        "hint": "Tek bir sivrisinek olduğu için 'There is' ile başla.",
         "grammarTag": "There is"
       },
       {
@@ -3759,7 +3760,7 @@ window.BULUT_ISLANDS = [
           "my",
           "garden."
         ],
-        "hint": "There is a tree + in my garden.",
+        "hint": "Önce 'Bir ağaç var' kısmını diz, sonra yerini ('in my garden.') ekle.",
         "grammarTag": "There is"
       },
       {
@@ -3772,7 +3773,7 @@ window.BULUT_ISLANDS = [
           "red",
           "flower."
         ],
-        "hint": "There is + a red flower.",
+        "hint": "İngilizcede renk ('red') her zaman çiçeğin ('flower.') önüne gelir!",
         "grammarTag": "There is"
       },
       {
@@ -3809,7 +3810,7 @@ window.BULUT_ISLANDS = [
           "are",
           "plants."
         ],
-        "hint": "Çoğul: There are plants.",
+        "hint": "Birden fazla bitki (-s eki var) olduğu için 'There are' ile başla.",
         "grammarTag": "There are"
       },
       {
@@ -3832,7 +3833,7 @@ window.BULUT_ISLANDS = [
           "three",
           "bees."
         ],
-        "hint": "There are + three bees.",
+        "hint": "Sayı (three) birden fazla olduğu için 'There are' kullanılır.",
         "grammarTag": "There are"
       },
       {
@@ -3855,7 +3856,7 @@ window.BULUT_ISLANDS = [
           "are",
           "butterflies."
         ],
-        "hint": "Çoğul: There are butterflies.",
+        "hint": "Çoğul canlılar için 'There is' değil 'There are' kullanılır.",
         "grammarTag": "There are"
       },
       {
@@ -3868,7 +3869,7 @@ window.BULUT_ISLANDS = [
           "water",
           "lilies."
         ],
-        "hint": "There are + four water lilies.",
+        "hint": "Birden fazla nilüfer olduğu için 'There are' ile başla, sonra sayıyı koy.",
         "grammarTag": "There are"
       },
       {
@@ -3898,7 +3899,7 @@ window.BULUT_ISLANDS = [
           "the",
           "pond."
         ],
-        "hint": "There are two tadpoles + in the pond.",
+        "hint": "Önce 'İki iribaş var' kısmını kur, sonra 'gölette' ('in the pond.') ekle.",
         "grammarTag": "There are"
       },
       {
@@ -3936,7 +3937,7 @@ window.BULUT_ISLANDS = [
           "big",
           "plants."
         ],
-        "hint": "Trees + are + big plants.",
+        "hint": "Çoğul özne ('Trees') ile 'are' kullanılır; sıfat ('big') isimden önce gelir.",
         "grammarTag": "Okuma"
       }
     ],
@@ -4563,7 +4564,7 @@ window.BULUT_ISLANDS = [
           "two",
           "ears."
         ],
-        "hint": "I + have got + two ears.",
+        "hint": "'I' ile sahiplik bildirirken 'have got' kullanılır; sayı isimden önce gelir.",
         "grammarTag": "have got"
       },
       {
@@ -4576,7 +4577,7 @@ window.BULUT_ISLANDS = [
           "one",
           "nose."
         ],
-        "hint": "I + have got + one nose.",
+        "hint": "'Benim var' derken 'I' ardından 'have got' gelir.",
         "grammarTag": "have got"
       },
       {
@@ -4589,7 +4590,7 @@ window.BULUT_ISLANDS = [
           "brown",
           "hair."
         ],
-        "hint": "I + have got + brown hair.",
+        "hint": "Renk ('brown') her zaman 'saç' ('hair.') kelimesinden önce gelir!",
         "grammarTag": "have got"
       },
       {
@@ -4602,7 +4603,7 @@ window.BULUT_ISLANDS = [
           "ten",
           "fingers."
         ],
-        "hint": "I + have got + ten fingers.",
+        "hint": "'I' ile 'have got' kullanılır; sayı ('ten') en sondaki kelimeden öncedir.",
         "grammarTag": "have got"
       },
       {
@@ -4628,7 +4629,7 @@ window.BULUT_ISLANDS = [
           "a",
           "ball."
         ],
-        "hint": "I + have got + a ball.",
+        "hint": "'Benim bir ... var' derken önce 'I', sonra 'have got', sonra eşya gelir.",
         "grammarTag": "have got"
       },
       {
@@ -4681,7 +4682,7 @@ window.BULUT_ISLANDS = [
           "a",
           "book."
         ],
-        "hint": "You + have got + a book.",
+        "hint": "'You' (Sen) öznesinden sonra 'has got' değil 'have got' gelir.",
         "grammarTag": "have got"
       },
       {
@@ -4707,7 +4708,7 @@ window.BULUT_ISLANDS = [
           "a",
           "dog."
         ],
-        "hint": "We + have got + a dog.",
+        "hint": "'We' (Biz) öznesinden sonra 'have got' kullanılır.",
         "grammarTag": "have got"
       },
       {
@@ -4746,7 +4747,7 @@ window.BULUT_ISLANDS = [
           "teddy",
           "bear."
         ],
-        "hint": "She + has got + a teddy bear.",
+        "hint": "Kızlar için 'onun var' derken 'She' ardından 'has got' gelir.",
         "grammarTag": "has got"
       },
       {
@@ -4759,7 +4760,7 @@ window.BULUT_ISLANDS = [
           "a",
           "cat."
         ],
-        "hint": "She + has got + a cat.",
+        "hint": "'She' tekil olduğu için 'have got' değil 'has got' alır.",
         "grammarTag": "has got"
       },
       {
@@ -4785,7 +4786,7 @@ window.BULUT_ISLANDS = [
           "brown",
           "hair."
         ],
-        "hint": "He + has got + brown hair.",
+        "hint": "Erkekler için 'He' ile 'has got' kullanılır; renk saçtan önce gelir.",
         "grammarTag": "has got"
       },
       {
@@ -4812,7 +4813,7 @@ window.BULUT_ISLANDS = [
           "small",
           "tail."
         ],
-        "hint": "It + has got + a small tail.",
+        "hint": "Hayvanlar için 'It' ile 'has got' kullanılır; 'small' kelimesi 'tail'den önce gelir.",
         "grammarTag": "has got"
       },
       {
@@ -4839,7 +4840,7 @@ window.BULUT_ISLANDS = [
           "long",
           "arms."
         ],
-        "hint": "Robix + has got + long arms.",
+        "hint": "Robix tek bir robot olduğu için 'has got' alır; 'long' kolların önüne gelir.",
         "grammarTag": "has got"
       },
       {
@@ -4852,7 +4853,7 @@ window.BULUT_ISLANDS = [
           "a",
           "head."
         ],
-        "hint": "Robix + has got + a head.",
+        "hint": "Tek bir karakterden bahsederken 'have got' değil 'has got' kullanılır.",
         "grammarTag": "has got"
       },
       {
@@ -4864,7 +4865,7 @@ window.BULUT_ISLANDS = [
           "you",
           "got?"
         ],
-        "hint": "Soru sorarken 'What have you got?' deriz.",
+        "hint": "Soru sorarken 'What' en başa, 'got?' en sona gelir.",
         "grammarTag": "Soru"
       },
       {
@@ -4878,7 +4879,7 @@ window.BULUT_ISLANDS = [
           "you",
           "got?"
         ],
-        "hint": "How many eyes + have you got?",
+        "hint": "Sayı soran cümle 'How many' ile başlar, 'got?' ile biter.",
         "grammarTag": "Soru"
       }
     ],
@@ -5266,6 +5267,1055 @@ window.BULUT_ISLANDS = [
           }
         ],
         "explanationTr": "'fish' ve 'milk' kısa 'i' seslidir, 'frog' kısa 'o' seslidir!"
+      }
+    ]
+  },
+  {
+    "id": "island_6",
+    "order": 6,
+    "title": "Hava Durumu & Masal Adası",
+    "subtitle": "How is the Weather?, Pinocchio, Virgül (Commas) & Genel Tekrar",
+    "bulletins": "Bülten 11",
+    "color": "#99E2FF",
+    "bgSoft": "#EEF9FF",
+    "icon": "🌤️",
+    "mascotId": "bulut_weather",
+    "words": [
+      {
+        "en": "weather",
+        "tr": "hava durumu",
+        "emoji": "🌤️",
+        "example": "How is the weather today?",
+        "exampleTr": "Bugün hava nasıl?",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "sunny",
+        "tr": "güneşli",
+        "emoji": "☀️",
+        "example": "It is sunny today.",
+        "exampleTr": "Bugün hava güneşli.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "cloudy",
+        "tr": "bulutlu",
+        "emoji": "☁️",
+        "example": "It is cloudy.",
+        "exampleTr": "Hava bulutlu.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "rainy",
+        "tr": "yağmurlu",
+        "emoji": "🌧️",
+        "example": "It is rainy.",
+        "exampleTr": "Hava yağmurlu.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "snowy",
+        "tr": "karlı",
+        "emoji": "❄️",
+        "example": "It is snowy.",
+        "exampleTr": "Hava karlı.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "windy",
+        "tr": "rüzgarlı",
+        "emoji": "💨",
+        "example": "It is windy.",
+        "exampleTr": "Hava rüzgarlı.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "hot",
+        "tr": "sıcak",
+        "emoji": "🔥",
+        "example": "It is hot today.",
+        "exampleTr": "Bugün hava sıcak.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "cold",
+        "tr": "soğuk",
+        "emoji": "🥶",
+        "example": "It is cold.",
+        "exampleTr": "Hava soğuk.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "raining",
+        "tr": "yağmur yağıyor",
+        "emoji": "☔",
+        "example": "Look! It is raining.",
+        "exampleTr": "Bak! Yağmur yağıyor.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "snowing",
+        "tr": "kar yağıyor",
+        "emoji": "⛄",
+        "example": "It is snowing outside.",
+        "exampleTr": "Dışarıda kar yağıyor.",
+        "cat": "Hava Durumu"
+      },
+      {
+        "en": "puppet",
+        "tr": "kukla",
+        "emoji": "🪆",
+        "example": "Pinocchio is a puppet.",
+        "exampleTr": "Pinokyo bir kukladır.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "wood",
+        "tr": "ahşap / tahta",
+        "emoji": "🪵",
+        "example": "He makes puppets from wood.",
+        "exampleTr": "Ahşaptan kuklalar yapar.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "happy",
+        "tr": "mutlu",
+        "emoji": "😄",
+        "example": "Geppetto is very happy.",
+        "exampleTr": "Geppetto çok mutlu.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "sad",
+        "tr": "üzgün",
+        "emoji": "😢",
+        "example": "Pinocchio is sad.",
+        "exampleTr": "Pinokyo üzgün.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "clean",
+        "tr": "temiz",
+        "emoji": "✨",
+        "example": "My clothes are clean.",
+        "exampleTr": "Kıyafetlerim temiz.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "dirty",
+        "tr": "kirli",
+        "emoji": "🥾",
+        "example": "Your clothes are dirty!",
+        "exampleTr": "Kıyafetlerin kirli!",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "carpenter",
+        "tr": "marangoz",
+        "emoji": "🪚",
+        "example": "Geppetto is a carpenter.",
+        "exampleTr": "Geppetto bir marangozdur.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "angry",
+        "tr": "kızgın",
+        "emoji": "😠",
+        "example": "The giant gets angry.",
+        "exampleTr": "Dev kızgınlaşır.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "poor",
+        "tr": "fakir",
+        "emoji": "🪙",
+        "example": "Jack and his mother are poor.",
+        "exampleTr": "Jack ve annesi fakirdir.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "rich",
+        "tr": "zengin",
+        "emoji": "💰",
+        "example": "The giant is rich.",
+        "exampleTr": "Dev zengindir.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "clothes",
+        "tr": "kıyafetler",
+        "emoji": "👕",
+        "example": "His clothes are clean.",
+        "exampleTr": "Onun kıyafetleri temiz.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "real",
+        "tr": "gerçek",
+        "emoji": "👦",
+        "example": "Pinocchio is a real boy!",
+        "exampleTr": "Pinokyo gerçek bir çocuk!",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "lie",
+        "tr": "yalan söylemek",
+        "emoji": "🤥",
+        "example": "It is bad to lie.",
+        "exampleTr": "Yalan söylemek kötüdür.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "grow",
+        "tr": "büyümek / uzamak",
+        "emoji": "🌱",
+        "example": "Seeds need water to grow.",
+        "exampleTr": "Tohumların büyümesi için suya ihtiyacı vardır.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "talk",
+        "tr": "konuşmak",
+        "emoji": "🗣️",
+        "example": "Pinocchio can move and talk.",
+        "exampleTr": "Pinokyo hareket edebilir ve konuşabilir.",
+        "cat": "Masal & Duygular"
+      },
+      {
+        "en": "beanstalk",
+        "tr": "fasulye sırığı",
+        "emoji": "🌿",
+        "example": "A big beanstalk grows.",
+        "exampleTr": "Büyük bir fasulye sırığı büyür.",
+        "cat": "Masal Dünyası"
+      },
+      {
+        "en": "beans",
+        "tr": "fasulye",
+        "emoji": "🫘",
+        "example": "Jack gets some beans.",
+        "exampleTr": "Jack biraz fasulye alır.",
+        "cat": "Masal Dünyası"
+      },
+      {
+        "en": "giant",
+        "tr": "dev",
+        "emoji": "🧌",
+        "example": "A giant lives in the castle.",
+        "exampleTr": "Şatoda bir dev yaşar.",
+        "cat": "Masal Dünyası"
+      },
+      {
+        "en": "castle",
+        "tr": "şato / kale",
+        "emoji": "🏰",
+        "example": "He sees a castle.",
+        "exampleTr": "Bir şato görür.",
+        "cat": "Masal Dünyası"
+      },
+      {
+        "en": "goose",
+        "tr": "kaz",
+        "emoji": "🪿",
+        "example": "The goose lays golden eggs.",
+        "exampleTr": "Kaz altın yumurtalar yumurtlar.",
+        "cat": "Masal Dünyası"
+      },
+      {
+        "en": "seed",
+        "tr": "tohum",
+        "emoji": "🌰",
+        "example": "This is a small seed.",
+        "exampleTr": "Bu küçük bir tohum.",
+        "cat": "Masal Dünyası"
+      },
+      {
+        "en": "ladybug",
+        "tr": "uğur böceği",
+        "emoji": "🐞",
+        "example": "There are ladybugs in the forest.",
+        "exampleTr": "Ormanda uğur böcekleri var.",
+        "cat": "Doğa & Liste"
+      },
+      {
+        "en": "bird",
+        "tr": "kuş",
+        "emoji": "🐦",
+        "example": "There are birds in the garden.",
+        "exampleTr": "Bahçede kuşlar var.",
+        "cat": "Doğa & Liste"
+      },
+      {
+        "en": "river",
+        "tr": "nehir",
+        "emoji": "🏞️",
+        "example": "Fish live in rivers.",
+        "exampleTr": "Balıklar nehirlerde yaşar.",
+        "cat": "Doğa & Liste"
+      },
+      {
+        "en": "lake",
+        "tr": "göl",
+        "emoji": "🌊",
+        "example": "This is a big lake.",
+        "exampleTr": "Bu büyük bir göl.",
+        "cat": "Doğa & Liste"
+      },
+      {
+        "en": "ocean",
+        "tr": "okyanus",
+        "emoji": "🐋",
+        "example": "Big turtles live in the ocean.",
+        "exampleTr": "Büyük kaplumbağalar okyanusta yaşar.",
+        "cat": "Doğa & Liste"
+      },
+      {
+        "en": "turtle",
+        "tr": "kaplumbağa",
+        "emoji": "🐢",
+        "example": "There is a green turtle.",
+        "exampleTr": "Yeşil bir kaplumbağa var.",
+        "cat": "Doğa & Liste"
+      },
+      {
+        "en": "comma",
+        "tr": "virgül (,)",
+        "emoji": "✏️",
+        "example": "We use commas in a list.",
+        "exampleTr": "Listede virgül kullanırız.",
+        "cat": "Doğa & Liste"
+      },
+      {
+        "en": "eraser",
+        "tr": "silgi",
+        "emoji": "🧽",
+        "example": "This is my eraser.",
+        "exampleTr": "Bu benim silgim.",
+        "cat": "Tekrar"
+      },
+      {
+        "en": "listen",
+        "tr": "dinle",
+        "emoji": "👂",
+        "example": "Listen to the teacher!",
+        "exampleTr": "Öğretmeni dinle!",
+        "cat": "Tekrar"
+      },
+      {
+        "en": "goodbye",
+        "tr": "hoşça kal",
+        "emoji": "👋",
+        "example": "Goodbye, friends!",
+        "exampleTr": "Hoşça kalın arkadaşlar!",
+        "cat": "Tekrar"
+      },
+      {
+        "en": "see you",
+        "tr": "görüşürüz",
+        "emoji": "🌟",
+        "example": "See you tomorrow!",
+        "exampleTr": "Yarın görüşürüz!",
+        "cat": "Tekrar"
+      }
+    ],
+    "sentences": [
+      {
+        "tr": "Hava nasıl?",
+        "en": "How is the weather?",
+        "tokens": [
+          "How",
+          "is",
+          "the",
+          "weather?"
+        ],
+        "hint": "Soru 'Nasıl' anlamına gelen kelimeyle başlar, hava kelimesi en sondadır.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Hava güneşli.",
+        "en": "It is sunny.",
+        "tokens": [
+          "It",
+          "is",
+          "sunny."
+        ],
+        "hint": "Hava durumunu söylerken cümle 'It is' ile başlar.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Hava bulutlu.",
+        "en": "It is cloudy.",
+        "tokens": [
+          "It",
+          "is",
+          "cloudy."
+        ],
+        "hint": "Önce 'It is', sonra 'bulutlu' kelimesi gelir.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Hava yağmurlu.",
+        "en": "It is rainy.",
+        "tokens": [
+          "It",
+          "is",
+          "rainy."
+        ],
+        "hint": "Hava durumu cümlesi 'It is' ile başlar; sıfat en sondadır.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Hava karlı.",
+        "en": "It is snowy.",
+        "tokens": [
+          "It",
+          "is",
+          "snowy."
+        ],
+        "hint": "'snowy' karlı demektir ve cümlenin sonuna gelir.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Hava rüzgarlı.",
+        "en": "It is windy.",
+        "tokens": [
+          "It",
+          "is",
+          "windy."
+        ],
+        "hint": "Hava durumunu anlatırken 'It is' kalıbını kullan.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Hava sıcak.",
+        "en": "It is hot.",
+        "tokens": [
+          "It",
+          "is",
+          "hot."
+        ],
+        "hint": "'hot' (sıcak) kelimesi 'It is' kalıbının arkasına gelir.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Hava soğuk.",
+        "en": "It is cold.",
+        "tokens": [
+          "It",
+          "is",
+          "cold."
+        ],
+        "hint": "'cold' (soğuk) cümlenin en sonunda yer alır.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Yağmur yağıyor.",
+        "en": "It is raining.",
+        "tokens": [
+          "It",
+          "is",
+          "raining."
+        ],
+        "hint": "Şu an yağan yağmuru söylerken '-ing' ekli kelime en sona gelir.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "Kar yağıyor.",
+        "en": "It is snowing.",
+        "tokens": [
+          "It",
+          "is",
+          "snowing."
+        ],
+        "hint": "Şu an yağan karı anlatırken 'It is' sonuna '-ing'li kelime gelir.",
+        "grammarTag": "Hava Durumu"
+      },
+      {
+        "tr": "O ahşaptan kuklalar yapar.",
+        "en": "He makes puppets from wood.",
+        "tokens": [
+          "He",
+          "makes",
+          "puppets",
+          "from",
+          "wood."
+        ],
+        "hint": "Önce kişi ('He'), sonra 'yapar' ('makes'), sonra ne yaptığı ve malzemesi ('from wood.') gelir.",
+        "grammarTag": "Pinokyo Masalı"
+      },
+      {
+        "tr": "Pinokyo gerçek bir çocuk.",
+        "en": "Pinocchio is a real boy.",
+        "tokens": [
+          "Pinocchio",
+          "is",
+          "a",
+          "real",
+          "boy."
+        ],
+        "hint": "'real' (gerçek) sıfatı 'boy.' (çocuk) kelimesinden hemen önce gelir.",
+        "grammarTag": "Pinokyo Masalı"
+      },
+      {
+        "tr": "Pinokyo hareket edebilir ve konuşabilir.",
+        "en": "Pinocchio can move and talk.",
+        "tokens": [
+          "Pinocchio",
+          "can",
+          "move",
+          "and",
+          "talk."
+        ],
+        "hint": "'can' (yapabilmek) kahramanın adından hemen sonra gelir; iki eylem 'and' ile bağlanır.",
+        "grammarTag": "Pinokyo Masalı"
+      },
+      {
+        "tr": "Senin kıyafetlerin kirli.",
+        "en": "Your clothes are dirty.",
+        "tokens": [
+          "Your",
+          "clothes",
+          "are",
+          "dirty."
+        ],
+        "hint": "'clothes' (kıyafetler) çoğul olduğu için 'are' alır; 'kirli' en sondadır.",
+        "grammarTag": "Zıt Sıfatlar"
+      },
+      {
+        "tr": "Onlar temiz.",
+        "en": "They are clean.",
+        "tokens": [
+          "They",
+          "are",
+          "clean."
+        ],
+        "hint": "'They' çoğul olduğu için yanına 'are' alır.",
+        "grammarTag": "Zıt Sıfatlar"
+      },
+      {
+        "tr": "Pinokyo üzgün.",
+        "en": "Pinocchio is sad.",
+        "tokens": [
+          "Pinocchio",
+          "is",
+          "sad."
+        ],
+        "hint": "Tek bir kişiden bahsederken 'is' kullanılır; duygu kelimesi en sondadır.",
+        "grammarTag": "Zıt Sıfatlar"
+      },
+      {
+        "tr": "Pinokyo ve Geppetto mutlu.",
+        "en": "Pinocchio and Geppetto are happy.",
+        "tokens": [
+          "Pinocchio",
+          "and",
+          "Geppetto",
+          "are",
+          "happy."
+        ],
+        "hint": "İki kişi oldukları için 'is' değil çoğul yardımcı fiil olan 'are' kullanılır!",
+        "grammarTag": "Zıt Sıfatlar"
+      },
+      {
+        "tr": "Dev kızgınlaşır.",
+        "en": "The giant gets angry.",
+        "tokens": [
+          "The",
+          "giant",
+          "gets",
+          "angry."
+        ],
+        "hint": "Önce 'The giant' (Dev), sonra fiil ('gets'), en sona duygu gelir.",
+        "grammarTag": "Masal"
+      },
+      {
+        "tr": "Tohumların suya ihtiyacı vardır.",
+        "en": "Seeds need water.",
+        "tokens": [
+          "Seeds",
+          "need",
+          "water."
+        ],
+        "hint": "'need' = ihtiyaç duymak; özne ile suyun tam ortasında yer alır.",
+        "grammarTag": "Masal"
+      },
+      {
+        "tr": "Kurbağalar, balıklar ve karıncalar hayvandır.",
+        "en": "Frogs, fish, and ants are animals.",
+        "tokens": [
+          "Frogs,",
+          "fish,",
+          "and",
+          "ants",
+          "are",
+          "animals."
+        ],
+        "hint": "Listede virgüllü kelimeler önce gelir, son öğeden önce 'and' kullanılır!",
+        "grammarTag": "Virgül (Commas)"
+      },
+      {
+        "tr": "Çimen, çiçekler ve ağaçlar bitkidir.",
+        "en": "Grass, flowers, and trees are plants.",
+        "tokens": [
+          "Grass,",
+          "flowers,",
+          "and",
+          "trees",
+          "are",
+          "plants."
+        ],
+        "hint": "Virgüllü bitkileri sırala, son bitkiden önce 'and' koy, sonra 'are plants.' ile bitir.",
+        "grammarTag": "Virgül (Commas)"
+      },
+      {
+        "tr": "Balıklar göletlerde, nehirlerde ve göllerde yaşar.",
+        "en": "Fish live in ponds, rivers, and lakes.",
+        "tokens": [
+          "Fish",
+          "live",
+          "in",
+          "ponds,",
+          "rivers,",
+          "and",
+          "lakes."
+        ],
+        "hint": "Önce 'Fish live in' (Balıklar ...'da yaşar), sonra virgüllü 3 su yerini sırala!",
+        "grammarTag": "Virgül (Commas)"
+      },
+      {
+        "tr": "Kırmızı, mavi ve yeşil renkleri severim.",
+        "en": "I like red, blue, and green.",
+        "tokens": [
+          "I",
+          "like",
+          "red,",
+          "blue,",
+          "and",
+          "green."
+        ],
+        "hint": "Önce 'I like' (Severim), sonra virgüllü renkleri ve en son 'and' ile son rengi koy.",
+        "grammarTag": "Virgül (Commas)"
+      },
+      {
+        "tr": "Bir kalemin var mı?",
+        "en": "Have you got a pencil?",
+        "tokens": [
+          "Have",
+          "you",
+          "got",
+          "a",
+          "pencil?"
+        ],
+        "hint": "Soru sorarken 'Have' başa gelir, 'got' ise 'you'dan sonra gelir.",
+        "grammarTag": "Soru Tekrarı"
+      },
+      {
+        "tr": "Evet, var.",
+        "en": "Yes, I have.",
+        "tokens": [
+          "Yes,",
+          "I",
+          "have."
+        ],
+        "hint": "Kısa olumlu cevapta 'Yes,' sonrası kişi ve 'have.' gelir.",
+        "grammarTag": "Soru Tekrarı"
+      },
+      {
+        "tr": "Hayır, yok.",
+        "en": "No, I haven't.",
+        "tokens": [
+          "No,",
+          "I",
+          "haven't."
+        ],
+        "hint": "Kısa olumsuz cevapta en sona olumsuz fiil ('haven't.') gelir.",
+        "grammarTag": "Soru Tekrarı"
+      }
+    ],
+    "phonics": [
+      {
+        "group": "Bülten 11 Tekrar: Kısa 'a'",
+        "promptTr": "Hangi kelime 'sad' (üzgün) ile kafiyelidir (-ad)?",
+        "targetWord": "sad",
+        "targetEmoji": "😢",
+        "options": [
+          {
+            "word": "dad",
+            "emoji": "👨",
+            "isCorrect": true
+          },
+          {
+            "word": "sun",
+            "emoji": "☀️",
+            "isCorrect": false
+          },
+          {
+            "word": "hot",
+            "emoji": "🔥",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'sad', 'dad' ve 'pad' hepsi '-ad' ses grubundadır!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: Kısa 'o'",
+        "promptTr": "Hangi kelime 'hot' (sıcak) ile kafiyelidir (-ot)?",
+        "targetWord": "hot",
+        "targetEmoji": "🔥",
+        "options": [
+          {
+            "word": "pot",
+            "emoji": "🍲",
+            "isCorrect": true
+          },
+          {
+            "word": "hat",
+            "emoji": "🎩",
+            "isCorrect": false
+          },
+          {
+            "word": "cat",
+            "emoji": "🐱",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'hot' ve 'pot' ikisi de kısa 'o' (-ot) sesiyle biter!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: Kısa 'a'",
+        "promptTr": "Hangi kelime 'cat' ile kafiyelidir (-at)?",
+        "targetWord": "cat",
+        "targetEmoji": "🐱",
+        "options": [
+          {
+            "word": "mat",
+            "emoji": "🧘",
+            "isCorrect": true
+          },
+          {
+            "word": "map",
+            "emoji": "🗺️",
+            "isCorrect": false
+          },
+          {
+            "word": "man",
+            "emoji": "👨",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'cat' ve 'mat' ikisi de '-at' sesiyle biter!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: -am",
+        "promptTr": "Hangi kelime 'jam' ile kafiyelidir (-am)?",
+        "targetWord": "jam",
+        "targetEmoji": "🍓",
+        "options": [
+          {
+            "word": "yam",
+            "emoji": "🍠",
+            "isCorrect": true
+          },
+          {
+            "word": "van",
+            "emoji": "🚐",
+            "isCorrect": false
+          },
+          {
+            "word": "bag",
+            "emoji": "🎒",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'jam', 'ram', 'yam' ve 'dam' hepsi '-am' ses grubundadır!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: -an",
+        "promptTr": "Hangi kelime 'fan' ile kafiyelidir (-an)?",
+        "targetWord": "fan",
+        "targetEmoji": "🌀",
+        "options": [
+          {
+            "word": "van",
+            "emoji": "🚐",
+            "isCorrect": true
+          },
+          {
+            "word": "bat",
+            "emoji": "🦇",
+            "isCorrect": false
+          },
+          {
+            "word": "ram",
+            "emoji": "🐏",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'fan', 'van', 'can' ve 'man' hepsi '-an' ile biter!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: -ap",
+        "promptTr": "Hangi kelime 'map' ile kafiyelidir (-ap)?",
+        "targetWord": "map",
+        "targetEmoji": "🗺️",
+        "options": [
+          {
+            "word": "tap",
+            "emoji": "🚰",
+            "isCorrect": true
+          },
+          {
+            "word": "rat",
+            "emoji": "🐭",
+            "isCorrect": false
+          },
+          {
+            "word": "pad",
+            "emoji": "🗒️",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'map', 'tap', 'cap' ve 'nap' hepsi '-ap' ses grubundadır!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: -ag",
+        "promptTr": "Hangi kelime 'bag' ile kafiyelidir (-ag)?",
+        "targetWord": "bag",
+        "targetEmoji": "🎒",
+        "options": [
+          {
+            "word": "rag",
+            "emoji": "🧽",
+            "isCorrect": true
+          },
+          {
+            "word": "dad",
+            "emoji": "👨",
+            "isCorrect": false
+          },
+          {
+            "word": "frog",
+            "emoji": "🐸",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'bag' ve 'rag' ikisi de '-ag' ses grubundadır!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: Kısa 'i'",
+        "promptTr": "Hangi kelimede 'windy' gibi kısa 'i' sesi vardır?",
+        "targetWord": "windy",
+        "targetEmoji": "💨",
+        "options": [
+          {
+            "word": "milk",
+            "emoji": "🥛",
+            "isCorrect": true
+          },
+          {
+            "word": "cold",
+            "emoji": "🥶",
+            "isCorrect": false
+          },
+          {
+            "word": "hot",
+            "emoji": "🔥",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'windy' ve 'milk' ikisi de kısa 'i' sesi taşır!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: Kısa 'i'",
+        "promptTr": "Hangi kelime 'big' ile kafiyelidir?",
+        "targetWord": "big",
+        "targetEmoji": "🐘",
+        "options": [
+          {
+            "word": "fig",
+            "emoji": "🍐",
+            "isCorrect": true
+          },
+          {
+            "word": "dog",
+            "emoji": "🐶",
+            "isCorrect": false
+          },
+          {
+            "word": "cap",
+            "emoji": "🧢",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'big', 'fig' ve 'wig' hepsi '-ig' (kısa i) ile biter!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: Kısa 'o'",
+        "promptTr": "Hangi kelime 'frog' ile kafiyelidir?",
+        "targetWord": "frog",
+        "targetEmoji": "🐸",
+        "options": [
+          {
+            "word": "dog",
+            "emoji": "🐶",
+            "isCorrect": true
+          },
+          {
+            "word": "fish",
+            "emoji": "🐟",
+            "isCorrect": false
+          },
+          {
+            "word": "sad",
+            "emoji": "😢",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'frog' ve 'dog' ikisi de kısa 'o' (-og) ile biter!"
+      },
+      {
+        "group": "Bülten 11 Tekrar: Kısa 'o'",
+        "promptTr": "Hangi kelime 'sock' ile kafiyelidir?",
+        "targetWord": "sock",
+        "targetEmoji": "🧦",
+        "options": [
+          {
+            "word": "rock",
+            "emoji": "🪨",
+            "isCorrect": true
+          },
+          {
+            "word": "six",
+            "emoji": "6️⃣",
+            "isCorrect": false
+          },
+          {
+            "word": "hat",
+            "emoji": "🎩",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'sock', 'rock' ve 'clock' hepsi '-ock' sesiyle biter!"
+      },
+      {
+        "group": "Başlangıç Sesi: S",
+        "promptTr": "Hangi kelime 'sunny' (güneşli) ile aynı 'S' sesiyle başlar?",
+        "targetWord": "sunny",
+        "targetEmoji": "☀️",
+        "options": [
+          {
+            "word": "sad",
+            "emoji": "😢",
+            "isCorrect": true
+          },
+          {
+            "word": "rainy",
+            "emoji": "🌧️",
+            "isCorrect": false
+          },
+          {
+            "word": "wood",
+            "emoji": "🪵",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'sunny', 'snowy' ve 'sad' hepsi 'S' sesiyle başlar!"
+      },
+      {
+        "group": "Başlangıç Sesi: W",
+        "promptTr": "Hangi kelime 'wood' (ahşap) ile aynı 'W' sesiyle başlar?",
+        "targetWord": "wood",
+        "targetEmoji": "🪵",
+        "options": [
+          {
+            "word": "windy",
+            "emoji": "💨",
+            "isCorrect": true
+          },
+          {
+            "word": "puppet",
+            "emoji": "🪆",
+            "isCorrect": false
+          },
+          {
+            "word": "happy",
+            "emoji": "😄",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'wood', 'windy' ve 'weather' hepsi 'W' sesiyle başlar!"
+      },
+      {
+        "group": "Başlangıç Sesi: P",
+        "promptTr": "Hangi kelime 'puppet' (kukla) ile aynı 'P' sesiyle başlar?",
+        "targetWord": "puppet",
+        "targetEmoji": "🪆",
+        "options": [
+          {
+            "word": "poor",
+            "emoji": "🪙",
+            "isCorrect": true
+          },
+          {
+            "word": "dirty",
+            "emoji": "🥾",
+            "isCorrect": false
+          },
+          {
+            "word": "cold",
+            "emoji": "🥶",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'puppet', 'poor' ve 'pond' hepsi 'P' sesiyle başlar!"
+      },
+      {
+        "group": "Farklı Sesi Bul",
+        "promptTr": "Hangi kelimenin orta sesi DİĞERLERİNDEN FARKLI?",
+        "targetWord": "farklıyı bul",
+        "targetEmoji": "🔎",
+        "options": [
+          {
+            "word": "hot",
+            "emoji": "🔥",
+            "isCorrect": true
+          },
+          {
+            "word": "sad",
+            "emoji": "😢",
+            "isCorrect": false
+          },
+          {
+            "word": "dad",
+            "emoji": "👨",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'sad' ve 'dad' kısa 'a' seslidir, 'hot' kısa 'o' seslidir!"
+      },
+      {
+        "group": "Farklı Sesi Bul",
+        "promptTr": "Hangi kelimenin orta sesi DİĞERLERİNDEN FARKLI?",
+        "targetWord": "farklıyı bul",
+        "targetEmoji": "🔎",
+        "options": [
+          {
+            "word": "rich",
+            "emoji": "💰",
+            "isCorrect": true
+          },
+          {
+            "word": "pot",
+            "emoji": "🍲",
+            "isCorrect": false
+          },
+          {
+            "word": "doll",
+            "emoji": "🪆",
+            "isCorrect": false
+          }
+        ],
+        "explanationTr": "'pot' ve 'doll' kısa 'o' seslidir, 'rich' kısa 'i' seslidir!"
       }
     ]
   }
