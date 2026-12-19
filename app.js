@@ -1194,6 +1194,7 @@
     let feedback = null;
     let solved = false;
     let starsThisRound = 0;
+    let hintStep = 0; // 0 = yok, 1 = kural ipucu, 2+ = sıradaki tek kelime
 
     function loadQuestion() {
       const q = questions[qIdx];
@@ -1201,6 +1202,7 @@
       chosen = [];
       feedback = null;
       solved = false;
+      hintStep = 0;
     }
 
     loadQuestion();
@@ -1246,7 +1248,7 @@
 
           <div class="fc-actions">
             ${!solved ? `
-              <button id="btn-hint-train" class="btn-ghost">💡 İpucu</button>
+              <button id="btn-hint-train" class="btn-ghost">${hintStep === 0 ? '💡 İpucu' : '🔍 Sıradaki Kelime'}</button>
               <button id="btn-clear-train" class="btn-ghost">🧹 Temizle</button>
               <button id="btn-check-train" class="btn-primary">✨ Kontrol Et</button>
             ` : `
@@ -1290,10 +1292,39 @@
       if (hintBtn) {
         hintBtn.addEventListener('click', () => {
           AudioEngine.playTone('pop');
-          feedback = {
-            type: 'retry',
-            text: `💡 <strong>İpucu:</strong> İlk kelime <strong>"${esc(q.tokens[0])}"</strong>. ${esc(q.hint)}`
-          };
+          if (hintStep === 0) {
+            hintStep = 1;
+            feedback = {
+              type: 'retry',
+              text: `💡 <strong>Kural İpucu:</strong> ${esc(q.hint)} <br><span style="font-size:0.86rem;opacity:0.85;">(Hâlâ takıldıysan tekrar dokun, sıradaki tek kelimeyi söyleyeyim!)</span>`
+            };
+          } else {
+            hintStep += 1;
+            let mismatchIdx = -1;
+            for (let i = 0; i < chosen.length; i++) {
+              if (chosen[i].text !== q.tokens[i]) {
+                mismatchIdx = i;
+                break;
+              }
+            }
+            if (mismatchIdx !== -1) {
+              feedback = {
+                type: 'retry',
+                text: `🔍 <strong>Sıradaki Kelime İpucu:</strong> Trendeki ${mismatchIdx + 1}. vagon ("${esc(chosen[mismatchIdx].text)}") yanlış yerde! Oraya <strong>"${esc(q.tokens[mismatchIdx])}"</strong> gelmeli.`
+              };
+            } else if (chosen.length < q.tokens.length) {
+              const nextWord = q.tokens[chosen.length];
+              feedback = {
+                type: 'retry',
+                text: `🔍 <strong>Sıradaki Kelime İpucu:</strong> Harika gidiyorsun! Şimdi sıraya <strong>"${esc(nextWord)}"</strong> bulutunu koy bakalım.`
+              };
+            } else {
+              feedback = {
+                type: 'retry',
+                text: `✨ Tüm kelimeleri doğru dizdin! Şimdi <strong>Kontrol Et</strong> butonuna basabilirsin.`
+              };
+            }
+          }
           render();
         });
       }
