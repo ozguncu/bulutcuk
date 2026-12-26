@@ -6318,5 +6318,60 @@ window.BULUT_ISLANDS = [
         "explanationTr": "'pot' ve 'doll' kısa 'o' seslidir, 'rich' kısa 'i' seslidir!"
       }
     ]
+  },
+  {
+    "id": "island_7",
+    "order": 7,
+    "title": "Konumlar & Mutlu Dünya Adası",
+    "subtitle": "in, on, under, next to, Where is/are?, Doğa Sevgisi & Have/Has Got",
+    "bulletins": "Bülten 12",
+    "color": "#8CE6C2",
+    "bgSoft": "#ECFBF5",
+    "icon": "📍",
+    "mascotId": "bulut_gardener",
+    "words": [
+      { "en": "in", "tr": "içinde", "emoji": "📦", "example": "The books are in the bag.", "exampleTr": "Kitaplar çantanın içinde.", "cat": "Yer Edatları" },
+      { "en": "on", "tr": "üzerinde / üstünde", "emoji": "⬆️", "example": "There is a book on the table.", "exampleTr": "Masanın üzerinde bir kitap var.", "cat": "Yer Edatları" },
+      { "en": "under", "tr": "altında", "emoji": "⬇️", "example": "There is a ball under the table.", "exampleTr": "Masanın altında bir top var.", "cat": "Yer Edatları" },
+      { "en": "next to", "tr": "yanında", "emoji": "↔️", "example": "The tree is next to the pond.", "exampleTr": "Ağaç göletin yanında.", "cat": "Yer Edatları" },
+      { "en": "shelf", "tr": "raf", "emoji": "🪵", "example": "It is on the shelf.", "exampleTr": "O rafın üzerinde.", "cat": "Eşya & Park" },
+      { "en": "table", "tr": "masa", "emoji": "🪑", "example": "They are under the table.", "exampleTr": "Onlar masanın altında.", "cat": "Eşya & Park" },
+      { "en": "box", "tr": "kutu", "emoji": "📦", "example": "There is a pencil in the box.", "exampleTr": "Kutunun içinde bir kalem var.", "cat": "Eşya & Park" },
+      { "en": "flowerpot", "tr": "saksı", "emoji": "🪴", "example": "The flowers are in the flowerpots.", "exampleTr": "Çiçekler saksıların içinde.", "cat": "Eşya & Park" },
+      { "en": "swing", "tr": "salıncak", "emoji": "🎠", "example": "The swing is next to the slide.", "exampleTr": "Salıncak kaydırağın yanında.", "cat": "Eşya & Park" },
+      { "en": "slide", "tr": "kaydırak", "emoji": "🛝", "example": "I am on the slide.", "exampleTr": "Kaydırağın üzerindeyim.", "cat": "Eşya & Park" },
+      { "en": "toy", "tr": "oyuncak", "emoji": "🧸", "example": "My toys are in the box.", "exampleTr": "Oyuncaklarım kutunun içinde.", "cat": "Eşya & Park" },
+      { "en": "schoolbag", "tr": "okul çantası", "emoji": "🎒", "example": "Where is the schoolbag?", "exampleTr": "Okul çantası nerede?", "cat": "Eşya & Park" },
+      { "en": "vet", "tr": "veteriner", "emoji": "🩺", "example": "I take my pets to the vet.", "exampleTr": "Evcil hayvanlarımı veterinere götürürüm.", "cat": "Doğa Sevgisi" },
+      { "en": "pet", "tr": "evcil hayvan", "emoji": "🐶", "example": "I love my pet.", "exampleTr": "Evcil hayvanımı seviyorum.", "cat": "Doğa Sevgisi" },
+      { "en": "water plants", "tr": "bitkileri sulamak", "emoji": "🚿", "example": "I water plants every day.", "exampleTr": "Her gün bitkileri sularım.", "cat": "Doğa Sevgisi" },
+      { "en": "clean up", "tr": "temizlemek", "emoji": "🧹", "example": "Fred and Betty clean up the pond.", "exampleTr": "Fred ve Betty göleti temizler.", "cat": "Doğa Sevgisi" },
+      { "en": "garbage", "tr": "çöp", "emoji": "🗑️", "example": "Don't throw garbage into rivers.", "exampleTr": "Nehirlere çöp atma.", "cat": "Doğa Sevgisi" },
+      { "en": "take care of", "tr": "ilgilenmek / bakımını yapmak", "emoji": "💚", "example": "We take care of living things.", "exampleTr": "Canlı varlıklarla ilgileniriz.", "cat": "Doğa Sevgisi" },
+      { "en": "bike", "tr": "bisiklet", "emoji": "🚲", "example": "He has got a bike.", "exampleTr": "Onun bir bisikleti var.", "cat": "Have/Has Got" },
+      { "en": "football", "tr": "futbol topu", "emoji": "⚽", "example": "He has got a football.", "exampleTr": "Onun bir futbol topu var.", "cat": "Have/Has Got" },
+      { "en": "dress", "tr": "elbise", "emoji": "👗", "example": "She has got a pink dress.", "exampleTr": "Onun pembe bir elbisesi var.", "cat": "Have/Has Got" },
+      { "en": "car", "tr": "araba", "emoji": "🚗", "example": "My mother has got a car.", "exampleTr": "Annemin bir arabası var.", "cat": "Have/Has Got" }
+    ],
+    "sentences": [
+      { "tr": "Kalem nerede?", "en": "Where is the pencil?", "tokens": ["Where", "is", "the", "pencil?"], "hint": "Tekil bir eşyanın yerini sorarken 'Where is' ile başlarız.", "grammarTag": "Where is / are?" },
+      { "tr": "O sıranın altında.", "en": "It is under the desk.", "tokens": ["It", "is", "under", "the", "desk."], "hint": "Önce 'It is', sonra 'altında' anlamına gelen yer edatı gelir.", "grammarTag": "in / on / under / next to" },
+      { "tr": "Kitaplar nerede?", "en": "Where are the books?", "tokens": ["Where", "are", "the", "books?"], "hint": "Birden fazla eşya (-s eki var) için 'is' değil 'are' kullanılır.", "grammarTag": "Where is / are?" },
+      { "tr": "Onlar çantanın içinde.", "en": "They are in the bag.", "tokens": ["They", "are", "in", "the", "bag."], "hint": "Çoğul olduğu için 'They are' ile başla, sonra 'içinde' edatını koy.", "grammarTag": "in / on / under / next to" },
+      { "tr": "Kafa rafın üzerinde.", "en": "The head is on the shelf.", "tokens": ["The", "head", "is", "on", "the", "shelf."], "hint": "'üzerinde' demek için 'on' edatı kullanılır.", "grammarTag": "in / on / under / next to" },
+      { "tr": "Ağaç göletin yanında.", "en": "The tree is next to the pond.", "tokens": ["The", "tree", "is", "next", "to", "the", "pond."], "hint": "'yanında' demek için iki kelimelik 'next to' edatı kullanılır.", "grammarTag": "in / on / under / next to" },
+      { "tr": "Masanın altında bir top var.", "en": "There is a ball under the table.", "tokens": ["There", "is", "a", "ball", "under", "the", "table."], "hint": "Önce tekil 'var' kalıbı ('There is') ve nesne, sonra yeri gelir.", "grammarTag": "There is + Yer" },
+      { "tr": "Masanın yanında bir kutu var.", "en": "There is a box next to the table.", "tokens": ["There", "is", "a", "box", "next", "to", "the", "table."], "hint": "Önce kutunun olduğunu söyle, sonra 'next to' ile yerini ekle.", "grammarTag": "There is + Yer" },
+      { "tr": "Bitkileri sularım.", "en": "I water plants.", "tokens": ["I", "water", "plants."], "hint": "Önce kişi ('I'), sonra sulamak fiili, en sona bitkiler gelir.", "grammarTag": "Doğa Sevgisi" },
+      { "tr": "Evcil hayvanlarımı veterinere götürürüm.", "en": "I take my pets to the vet.", "tokens": ["I", "take", "my", "pets", "to", "the", "vet."], "hint": "'take ... to the vet' = veterinere götürmek.", "grammarTag": "Doğa Sevgisi" },
+      { "tr": "Onun (erkek) bir bisikleti var.", "en": "He has got a bike.", "tokens": ["He", "has", "got", "a", "bike."], "hint": "Erkekler için 'He' ile 'has got' kullanılır.", "grammarTag": "Have / Has Got" },
+      { "tr": "Onun (kız) pembe bir elbisesi var.", "en": "She has got a pink dress.", "tokens": ["She", "has", "got", "a", "pink", "dress."], "hint": "Renk ('pink') her zaman kıyafetin ('dress.') önüne gelir.", "grammarTag": "Have / Has Got" }
+    ],
+    "phonics": [
+      { "group": "Genel Tekrar", "promptTr": "Hangi kelime 'box' (kutu) ile aynı kısa 'o' sesine sahip?", "targetWord": "box", "targetEmoji": "📦", "options": [{ "word": "frog", "emoji": "🐸", "isCorrect": true }, { "word": "cat", "emoji": "🐱", "isCorrect": false }, { "word": "fish", "emoji": "🐟", "isCorrect": false }], "explanationTr": "'box' ve 'frog' ikisi de kısa 'o' seslidir!" },
+      { "group": "Genel Tekrar", "promptTr": "Hangi kelime 'pet' (evcil hayvan) ile kafiyelidir?", "targetWord": "pet", "targetEmoji": "🐶", "options": [{ "word": "vet", "emoji": "🩺", "isCorrect": true }, { "word": "hat", "emoji": "🎩", "isCorrect": false }, { "word": "pot", "emoji": "🍲", "isCorrect": false }], "explanationTr": "'pet' ve 'vet' ikisi de '-et' sesiyle biter!" },
+      { "group": "Genel Tekrar", "promptTr": "Hangi kelime 'in' (içinde) ile aynı kısa 'i' sesine sahip?", "targetWord": "in", "targetEmoji": "📦", "options": [{ "word": "milk", "emoji": "🥛", "isCorrect": true }, { "word": "bag", "emoji": "🎒", "isCorrect": false }, { "word": "doll", "emoji": "🪆", "isCorrect": false }], "explanationTr": "'in' ve 'milk' ikisi de kısa 'i' sesi taşır!" },
+      { "group": "Genel Tekrar", "promptTr": "Hangi kelimenin orta sesi DİĞERLERİNDEN FARKLI?", "targetWord": "farklıyı bul", "targetEmoji": "🔎", "options": [{ "word": "box", "emoji": "📦", "isCorrect": true }, { "word": "bag", "emoji": "🎒", "isCorrect": false }, { "word": "cat", "emoji": "🐱", "isCorrect": false }], "explanationTr": "'bag' ve 'cat' kısa 'a' seslidir, 'box' kısa 'o' seslidir!" }
+    ]
   }
 ];
